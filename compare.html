@@ -814,4 +814,46 @@
         throw new Error(data.error || "No se pudo realizar la comparación.");
       }
 
-      const a = d
+          const a = data.comparison.companyA;
+    const b = data.comparison.companyB;
+
+  document.getElementById("company-cards").
+  replaceChildren(
+      renderCompany(a, "a"),
+      renderCompany(b, "b")
+    );
+
+    renderMetrics(a.metrics,
+  b.metrics);
+
+  document.getElementById("charts").replace
+  Children(
+      renderComparisonChart(a, b)
+    );
+
+    renderSources(a, b);
+
+  document.getElementById("report").style.d
+  isplay = "block";
+      status.textContent = "Comparación
+  generada correctamente.";
+
+  document.getElementById("report").scrollI
+  ntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Comparar
+  empresas ↗";
+        updateButton();
+      }
+    }
+  }
+  </script>
+  </body>
+  </html>
