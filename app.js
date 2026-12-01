@@ -35,8 +35,11 @@ const plainPercent = new Intl.NumberFormat("es-AR", {
 
 $("year").textContent = new Date().getFullYear();
 
-const fmtMoney = (v) => v == null ? "Sin dato" : money.format(v);
-const fmtPct = (v) => v == null ? "Sin dato" : percent.format(v);
+const fmtMoney = (v) =>
+  v == null ? "Sin dato" : money.format(v);
+
+const fmtPct = (v) =>
+  v == null ? "Sin dato" : percent.format(v);
 
 const fmtDate = (v) =>
   v
@@ -95,6 +98,7 @@ function renderResults(items) {
 
     row.append(ticker, name, arrow);
     row.addEventListener("click", () => loadReport(item));
+
     results.append(row);
   }
 
@@ -170,7 +174,6 @@ async function loadReport(company) {
     });
   } catch (error) {
     reportStatus.hidden = true;
-
     setMessage(
       error.message || "No pudimos cargar el informe.",
       "error"
@@ -240,66 +243,38 @@ function renderChart(series) {
     "Evolución anual de ingresos reportados"
   );
 
-  const grid = document.createElementNS(
-    svg.namespaceURI,
-    "path"
-  );
-
+  const grid = document.createElementNS(svg.namespaceURI, "path");
   grid.setAttribute("class", "chart-gridline");
-  grid.setAttribute(
-    "d",
-    "M20 112H505 M20 73H505 M20 34H505"
-  );
-
+  grid.setAttribute("d", "M20 112H505 M20 73H505 M20 34H505");
   svg.append(grid);
 
-  const area = document.createElementNS(
-    svg.namespaceURI,
-    "path"
-  );
-
+  const area = document.createElementNS(svg.namespaceURI, "path");
   area.setAttribute("class", "chart-area");
   area.setAttribute(
     "d",
     `${path} L${coords.at(-1).x},120 L${coords[0].x},120 Z`
   );
-
   svg.append(area);
 
-  const line = document.createElementNS(
-    svg.namespaceURI,
-    "path"
-  );
-
+  const line = document.createElementNS(svg.namespaceURI, "path");
   line.setAttribute("class", "chart-line");
   line.setAttribute("d", path);
-
   svg.append(line);
 
   for (const p of coords) {
-    const dot = document.createElementNS(
-      svg.namespaceURI,
-      "circle"
-    );
-
+    const dot = document.createElementNS(svg.namespaceURI, "circle");
     dot.setAttribute("class", "chart-dot");
     dot.setAttribute("cx", p.x);
     dot.setAttribute("cy", p.y);
     dot.setAttribute("r", "4");
-
     svg.append(dot);
 
-    const text = document.createElementNS(
-      svg.namespaceURI,
-      "text"
-    );
-
+    const text = document.createElementNS(svg.namespaceURI, "text");
     text.setAttribute("class", "chart-year");
     text.setAttribute("x", p.x);
     text.setAttribute("y", "139");
     text.setAttribute("text-anchor", "middle");
     text.textContent = p.year;
-
     svg.append(text);
   }
 
@@ -326,17 +301,71 @@ function renderReport(report, selected) {
   $("report-period").textContent =
     `Último ejercicio anual disponible · ${fmtDate(report.period)}`;
 
+  // Explicación de la procedencia de los pasivos.
+  const liabilitiesDetail =
+    m.liabilitiesSource === "calculated"
+      ? "Calculado: activos menos patrimonio neto"
+      : m.liabilitiesSource === "reported"
+        ? "Balance reportado por la empresa"
+        : "No disponible para este período";
+
   const cards = [
     ["Ingresos", fmtMoney(m.revenue), "Último ejercicio anual"],
-    ["Crecimiento de ingresos", fmtPct(m.revenueGrowth), "Variación interanual"],
-    ["Resultado operativo", fmtMoney(m.operatingIncome), "Cifras reportadas"],
-    ["Margen operativo", fmtPct(m.operatingMargin), "Resultado operativo / ingresos"],
-    ["Resultado neto", fmtMoney(m.netIncome), "Cifras reportadas"],
-    ["Margen neto", fmtPct(m.netMargin), "Resultado neto / ingresos"],
-    ["Activos", fmtMoney(m.assets), "Balance reportado"],
-    ["Pasivos", fmtMoney(m.liabilities), "Balance reportado"],
-    ["Efectivo", fmtMoney(m.cash), "Balance reportado"],
-    ["Deuda", fmtMoney(m.debt), "Largo y corto plazo, si está disponible"],
+
+    [
+      "Crecimiento de ingresos",
+      fmtPct(m.revenueGrowth),
+      "Variación interanual",
+    ],
+
+    [
+      "Resultado operativo",
+      fmtMoney(m.operatingIncome),
+      "Cifras reportadas",
+    ],
+
+    [
+      "Margen operativo",
+      fmtPct(m.operatingMargin),
+      "Resultado operativo / ingresos",
+    ],
+
+    [
+      "Resultado neto",
+      fmtMoney(m.netIncome),
+      "Cifras reportadas",
+    ],
+
+    [
+      "Margen neto",
+      fmtPct(m.netMargin),
+      "Resultado neto / ingresos",
+    ],
+
+    [
+      "Activos",
+      fmtMoney(m.assets),
+      "Balance reportado",
+    ],
+
+    [
+      "Pasivos",
+      fmtMoney(m.liabilities),
+      liabilitiesDetail,
+    ],
+
+    [
+      "Efectivo",
+      fmtMoney(m.cash),
+      "Balance reportado",
+    ],
+
+    [
+      "Deuda",
+      fmtMoney(m.debt),
+      "Largo y corto plazo, si está disponible",
+    ],
+
     [
       "Deuda / activos",
       m.debtToAssets == null
@@ -347,6 +376,7 @@ function renderReport(report, selected) {
   ];
 
   const grid = $("metric-grid");
+
   grid.replaceChildren(...cards.map((c) => metric(...c)));
 
   renderChart(report.revenueHistory);
@@ -366,7 +396,8 @@ function renderReport(report, selected) {
     a.target = "_blank";
     a.rel = "noreferrer";
     a.textContent = label;
+
     links.append(a);
   }
   }
-      
+  
