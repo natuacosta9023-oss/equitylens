@@ -268,6 +268,83 @@
 
     tr:last-child td { border-bottom: 0; }
 
+    /* Interpretación automática */
+
+    .interpretation {
+      margin: 25px 0 35px;
+    }
+
+    .interpretation-intro {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 7px 0 18px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .insight-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 17px;
+      min-width: 0;
+    }
+
+    .insight-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 8px;
+    }
+
+    .insight-winner {
+      color: var(--green);
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .insight-detail {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .interpretation-summary {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .interpretation-summary strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    .interpretation-summary p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .interpretation-note {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 13px;
+      line-height: 1.6;
+    }
+
     .comparison-chart {
       margin: 18px 0 25px;
     }
@@ -382,7 +459,7 @@
     }
 
     @media (max-width: 650px) {
-      .search-grid, .company-grid {
+      .search-grid, .company-grid, .insight-grid {
         grid-template-columns: 1fr;
       }
 
@@ -409,7 +486,7 @@
 
 <main class="container">
   <section class="hero">
-    <div class="eyebrow">EQUITYLENS · EL / 003</div>
+    <div class="eyebrow">EQUITYLENS · EL / 004</div>
     <h1>Compará empresas.</h1>
     <p class="subtitle">
       Dos compañías. Una lectura fundamental.
@@ -472,6 +549,8 @@
         <tbody id="metrics-body"></tbody>
       </table>
     </div>
+
+    <section id="interpretation" class="interpretation"></section>
 
     <div class="report-head">
       <div class="eyebrow">EVOLUCIÓN</div>
@@ -643,6 +722,183 @@
     document.getElementById("heading-b").textContent = selected.b.ticker;
   }
 
+  /* Interpretación automática EL / 004 */
+
+  function renderInterpretation(companyA, companyB) {
+    const a = companyA.metrics || {};
+    const b = companyB.metrics || {};
+
+    const nameA = companyA.company || selected.a.name || selected.a.ticker;
+    const nameB = companyB.company || selected.b.name || selected.b.ticker;
+
+    const section = document.createElement("div");
+
+    const heading = document.createElement("div");
+    heading.className = "eyebrow";
+    heading.textContent = "ANÁLISIS AUTOMÁTICO";
+    section.appendChild(heading);
+
+    const title = document.createElement("h2");
+    title.textContent = "Lectura de resultados";
+    section.appendChild(title);
+
+    const intro = document.createElement("p");
+    intro.className = "interpretation-intro";
+    intro.textContent =
+      "Indicadores en los que cada compañía presenta una diferencia favorable según el criterio indicado.";
+    section.appendChild(intro);
+
+    const grid = document.createElement("div");
+    grid.className = "insight-grid";
+
+    let advantagesA = 0;
+    let advantagesB = 0;
+    let comparisons = 0;
+
+    function addInsight(label, key, higherIsBetter, formatter, explanation) {
+      const x = a[key];
+      const y = b[key];
+
+      if (
+        x == null || y == null ||
+        !Number.isFinite(Number(x)) ||
+        !Number.isFinite(Number(y))
+      ) {
+        return;
+      }
+
+      const valueA = Number(x);
+      const valueB = Number(y);
+
+      const card = document.createElement("div");
+      card.className = "insight-card";
+
+      const metricLabel = document.createElement("div");
+      metricLabel.className = "insight-label";
+      metricLabel.textContent = label;
+
+      const winner = document.createElement("div");
+      winner.className = "insight-winner";
+
+      const detail = document.createElement("div");
+      detail.className = "insight-detail";
+
+      if (valueA === valueB) {
+        winner.textContent = "Valores iguales";
+        detail.textContent =
+          nameA + ": " + formatter(valueA) +
+          " · " + nameB + ": " + formatter(valueB);
+      } else {
+        const aLeads = higherIsBetter
+          ? valueA > valueB
+          : valueA < valueB;
+
+        const leadingName = aLeads ? nameA : nameB;
+
+        if (aLeads) {
+          advantagesA++;
+        } else {
+          advantagesB++;
+        }
+
+        winner.textContent = leadingName + " presenta el valor favorable";
+
+        detail.textContent =
+          explanation + " " +
+          nameA + ": " + formatter(valueA) +
+          " · " + nameB + ": " + formatter(valueB);
+      }
+
+      comparisons++;
+
+      card.append(metricLabel, winner, detail);
+      grid.appendChild(card);
+    }
+
+    addInsight(
+      "Crecimiento de ingresos",
+      "revenueGrowth",
+      true,
+      percent,
+      "Un mayor crecimiento indica una expansión interanual superior."
+    );
+
+    addInsight(
+      "Margen operativo",
+      "operatingMargin",
+      true,
+      percent,
+      "Un margen mayor representa más resultado operativo por cada dólar de ingresos."
+    );
+
+    addInsight(
+      "Margen neto",
+      "netMargin",
+      true,
+      percent,
+      "Un margen mayor representa más beneficio neto por cada dólar de ingresos."
+    );
+
+    addInsight(
+      "Deuda / activos",
+      "debtToAssets",
+      false,
+      percent,
+      "Un ratio menor indica menos deuda en relación con los activos."
+    );
+
+    addInsight(
+      "Ingresos",
+      "revenue",
+      true,
+      money,
+      "Un valor mayor representa una escala de ingresos superior."
+    );
+
+   
+    addInsight(
+      "Resultado neto",
+      "netIncome",
+      true,
+      money,
+      "Un valor mayor representa un resultado neto superior."
+    );
+
+    section.appendChild(grid);
+
+    const summary = document.createElement("div");
+    summary.className = "interpretation-summary";
+
+    const summaryTitle = document.createElement("strong");
+    summaryTitle.textContent = "Resumen de indicadores";
+
+    const summaryText = document.createElement("p");
+
+    if (comparisons === 0) {
+      summaryText.textContent =
+        "No hay suficientes datos comparables para generar una lectura automática.";
+    } else {
+      summaryText.textContent =
+        nameA + " presenta valores favorables en " +
+        advantagesA + " de " + comparisons +
+        " indicadores comparados. " +
+        nameB + " presenta valores favorables en " +
+        advantagesB + " de " + comparisons + ".";
+    }
+
+    summary.append(summaryTitle, summaryText);
+    section.appendChild(summary);
+
+    const note = document.createElement("p");
+    note.className = "interpretation-note";
+    note.textContent =
+      "La lectura compara indicadores por separado. No representa una puntuación global ni constituye una recomendación de inversión.";
+
+    section.appendChild(note);
+
+    return section;
+  }
+
   function renderComparisonChart(a, b) {
     const container = document.createElement("div");
     container.className = "panel";
@@ -694,7 +950,8 @@
     if (years.length === 0) {
       const empty = document.createElement("div");
       empty.className = "chart-empty";
-      empty.textContent = "No hay historial de ingresos disponible para comparar.";
+      empty.textContent =
+        "No hay historial de ingresos disponible para comparar.";
       container.appendChild(empty);
       return container;
     }
@@ -801,21 +1058,23 @@
 
     button.disabled = true;
     button.textContent = "Comparando...";
-    status.textContent = "Consultando información pública de ambas empresas...";
+    status.textContent =
+      "Consultando información pública de ambas empresas...";
 
     try {
       const response = await fetch(
-        "/api/compare?a=" + selected.a.cik + "&b=" + selected.b.cik
+        "/api/compare?a=" + selected.a.cik +
+        "&b=" + selected.b.cik
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "No se pudo realizar la comparación.");
+        throw new Error(
+          data.error || "No se pudo realizar la comparación."
+        );
       }
 
-
-    
       const a = data.comparison.companyA;
       const b = data.comparison.companyB;
 
@@ -826,6 +1085,10 @@
 
       renderMetrics(a.metrics, b.metrics);
 
+      document.getElementById("interpretation").replaceChildren(
+        renderInterpretation(a, b)
+      );
+
       document.getElementById("charts").replaceChildren(
         renderComparisonChart(a, b)
       );
@@ -833,7 +1096,8 @@
       renderSources(a, b);
 
       document.getElementById("report").style.display = "block";
-      status.textContent = "Comparación generada correctamente.";
+      status.textContent =
+        "Comparación generada correctamente.";
 
       document.getElementById("report").scrollIntoView({
         behavior: "smooth",
@@ -851,3 +1115,4 @@
 </script>
 </body>
 </html>
+  
