@@ -80,18 +80,21 @@ function validAnnualEntries(facts, tag) {
 }
 
 function annualFacts(facts, tags, targetEnd = null) {
-  const candidates = tags.map((tag, index) => {
-    const entries = validAnnualEntries(facts, tag)
-      .filter((entry) => !targetEnd || entry.end === targetEnd);
+  const candidates = tags
+    .map((tag, index) => {
+      const entries = validAnnualEntries(facts, tag).filter(
+        (entry) => !targetEnd || entry.end === targetEnd
+      );
 
-    const latestEnd = entries.reduce(
-      (latest, entry) =>
-        !latest || entry.end > latest ? entry.end : latest,
-      null
-    );
+      const latestEnd = entries.reduce(
+        (latest, entry) =>
+          !latest || entry.end > latest ? entry.end : latest,
+        null
+      );
 
-    return { tag, index, entries, latestEnd };
-  }).filter((item) => item.entries.length > 0);
+      return { tag, index, entries, latestEnd };
+    })
+    .filter((item) => item.entries.length > 0);
 
   if (!candidates.length) return [];
 
@@ -146,7 +149,11 @@ function instantFact(facts, tags, asOf) {
       );
 
     if (valid.length) {
-      return { value: valid[0].val, end: valid[0].end };
+      return {
+        value: valid[0].val,
+        end: valid[0].end,
+        tag,
+      };
     }
   }
 
@@ -179,9 +186,43 @@ export function buildReport(facts, cik) {
     ? instantFact(facts, ["Assets"], period)
     : null;
 
-  const liabilities = period
+  // Primero intentamos obtener los pasivos directamente.
+  const reportedLiabilities = period
     ? instantFact(facts, ["Liabilities"], period)
     : null;
+
+  // Si no existen, buscamos el patrimonio neto consolidado.
+  const equity = period
+    ? instantFact(
+        facts,
+        [
+          "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+          "StockholdersEquity",
+        ],
+        period
+      )
+    : null;
+
+  // Solo calculamos pasivos si activos y patrimonio corresponden
+  // al mismo cierre fiscal.
+  const calculatedLiabilities =
+    !reportedLiabilities &&
+    assets &&
+    equity
+      ? {
+          value: assets.value - equity.value,
+          end: period,
+        }
+      : null;
+
+  const liabilities =
+    reportedLiabilities || calculatedLiabilities;
+
+  const liabilitiesSource = reportedLiabilities
+    ? "reported"
+    : calculatedLiabilities
+      ? "calculated"
+      : null;
 
   const cash = period
     ? instantFact(
@@ -219,6 +260,7 @@ export function buildReport(facts, cik) {
     cik,
     company: facts.entityName || "Empresa",
     period,
+
     metrics: {
       revenue: latestRevenue,
 
@@ -245,6 +287,8 @@ export function buildReport(facts, cik) {
 
       assets: assets?.value ?? null,
       liabilities: liabilities?.value ?? null,
+      liabilitiesSource,
+
       cash: cash?.value ?? null,
       debt,
 
@@ -262,7 +306,7 @@ export function buildReport(facts, cik) {
     },
 
     methodology:
-      "Cifras anuales de formularios 10-K. Los resultados y el balance se comparan con el mismo cierre fiscal que los ingresos. Los ratios son cálculos propios. Los datos faltantes no se estiman.",
+      "Cifras anuales de formularios 10-K. Los resultados y el balance se comparan con el mismo cierre fiscal que los ingresos. Los ratios son cálculos propios. Cuando los pasivos no están disponibles directamente, pueden calcularse como activos menos patrimonio neto del mismo período. Los datos faltantes no se estiman.",
   };
 }
 
@@ -271,5 +315,5 @@ export async function companyReport(cik) {
   const facts = await secJson(url, 3600);
 
   return buildReport(facts, cik);
-    }
-      
+}
+  
