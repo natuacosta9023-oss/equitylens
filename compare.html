@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1110">
+  <title>Comparador de empresas | EquityLens</title>
+  <meta name="description" content="Compará métricas fundamentales de empresas con datos públicos de la SEC.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1110;
+      --panel: #111b18;
+      --panel2: #16231e;
+      --border: #263a31;
+      --text: #edf5ef;
+      --muted: #91a49a;
+      --green: #8de0a9;
+      --green2: #4cae76;
+      --red: #f19b91;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: var(--green); text-decoration: none; }
+
+    .container {
+      width: min(1080px, calc(100% - 36px));
+      margin: auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 21px 0;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .logo span { color: var(--green); }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero { padding: 58px 0 30px; }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin: 13px 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 620px;
+      font-size: 16px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 30px 0 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .panel label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      background: #0b1410;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--green2); }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      background: var(--green);
+      color: #102016;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .selected {
+      margin-top: 14px;
+      min-height: 25px;
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .results {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .result {
+      text-align: left;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      white-space: normal;
+    }
+
+    .result small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .compare-action {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0 35px;
+    }
+
+    .compare-action button {
+      min-width: 220px;
+      padding: 14px 24px;
+      font-size: 14px;
+    }
+
+    #status {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    #report { display: none; }
+
+    .report-head {
+      margin: 35px 0 18px;
+    }
+
+    h2 {
+      font-size: 23px;
+      letter-spacing: -.6px;
+      margin: 0 0 7px;
+    }
+
+    .report-head p, .note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .company-name {
+      font-size: 19px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .ticker {
+      display: inline-block;
+      margin-top: 7px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .period {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    td:first-child { color: var(--muted); }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0 25px;
+    }
+
+    .chart-company {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .year-row { margin: 13px 0; }
+
+    .year-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .year-label span:last-child { color: var(--muted); }
+
+    .bar-track {
+      height: 8px;
+      background: #26352e;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--green2);
+      border-radius: 20px;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+
+    .method {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 22px 0 50px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 25px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .search-grid, .company-grid, .chart-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding-top: 40px; }
+      .panel { padding: 16px; }
+      .search-row { flex-direction: column; }
+      .search-row button { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="container nav">
+    <a class="logo" href="index.html">Equity<span>Lens</span></a>
+    <a href="index.html">Análisis individual ↗</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">EQUITYLENS · EL / 002</div>
+    <h1>Compará empresas.</h1>
+    <p class="subtitle">
+      Dos compañías. Una lectura fundamental.
+      Compará crecimiento, rentabilidad y estructura financiera
+      utilizando información pública presentada ante la SEC.
+    </p>
+  </section>
+
+  <section class="search-grid">
+    <div class="panel">
+      <label for="search-a">EMPRESA A</label>
+      <div class="search-row">
+        <input id="search-a" placeholder="Ej. Microsoft o MSFT">
+        <button onclick="searchCompany('a')">Buscar</button>
+      </div>
+      <div id="results-a" class="results"></div>
+      <div id="selected-a" class="selected">Ninguna empresa seleccionada.</div>
+    </div>
+
+    <div class="panel">
+      <label for="search-b">EMPRESA B</label>
+      <div class="search-row">
+        <input id="search-b" placeholder="Ej. Apple o AAPL">
+        <button onclick="searchCompany('b')">Buscar</button>
+      </div>
+      <div id="results-b" class="results"></div>
+      <div id="selected-b" class="selected">Ninguna empresa seleccionada.</div>
+    </div>
+  </section>
+
+  <div class="compare-action">
+    <button id="compare-button" onclick="compareCompanies()" disabled>
+      Comparar empresas ↗
+    </button>
+  </div>
+
+  <div id="status" role="status"></div>
+
+  <section id="report">
+    <div class="report-head">
+      <div class="eyebrow">INFORME COMPARATIVO</div>
+      <h2>Fundamentos frente a frente</h2>
+      <p>Últimos ejercicios anuales disponibles para cada compañía.</p>
+    </div>
+
+    <div id="company-cards" class="company-grid"></div>
+
+    <h2>Métricas fundamentales</h2>
+    <p class="note">Cifras monetarias expresadas en dólares estadounidenses.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th id="heading-a">Empresa A</th>
+            <th id="heading-b">Empresa B</th>
+          </tr>
+        </thead>
+        <tbody id="metrics-body"></tbody>
+      </table>
+    </div>
+
+    <div class="report-head">
+      <div class="eyebrow">EVOLUCIÓN</div>
+      <h2>Ingresos por ejercicio</h2>
+      <p>Comparación de los últimos ejercicios anuales disponibles.</p>
+    </div>
+
+    <div id="charts" class="chart-grid"></div>
+
+    <div id="sources" class="source-links"></div>
+
+    <div class="method">
+      <strong>Metodología</strong>
+      <p>
+        Los datos proceden de información estructurada de la SEC.
+        Se utilizan cifras anuales de formularios 10-K.
+        Los márgenes y ratios son cálculos propios.
+        Los períodos fiscales pueden diferir entre compañías.
+        Los pasivos calculados se identifican por separado.
+        Los datos faltantes no se estiman.
+      </p>
+      <p>EquityLens ofrece información para investigar, no recomendaciones de inversión.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    EquityLens · Información financiera para investigar.
+    © 2026
+  </div>
+</footer>
+
+<script>
+  const selected = { a: null, b: null };
+
+  const money = value => {
+    if (value == null) return "Sin dato";
+    return new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: "USD",
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(value);
+  };
+
+  const percent = value => {
+    if (value == null) return "Sin dato";
+    return (value * 100).toLocaleString("es-AR", {
+      maximumFractionDigits: 1
+    }) + "%";
+  };
+
+  function updateButton() {
+    document.getElementById("compare-button").disabled =
+      !selected.a || !selected.b;
+  }
+
+  async function searchCompany(side) {
+    const query = document.getElementById("search-" + side).value.trim();
+    const results = document.getElementById("results-" + side);
+
+    if (query.length < 1) {
+      results.textContent = "Escribí el nombre o ticker de una empresa.";
+      return;
+    }
+
+    results.textContent = "Buscando...";
+
+    try {
+      const response = await fetch(
+        "/api/search?q=" + encodeURIComponent(query)
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.error || "Error de búsqueda.");
+
+      results.replaceChildren();
+
+      if (!data.results || data.results.length === 0) {
+        results.textContent = "No encontramos empresas.";
+        return;
+      }
+
+      data.results.slice(0, 6).forEach(company => {
+        const button = document.createElement("button");
+        button.className = "result";
+        button.textContent = company.name + " · " + company.ticker;
+
+        const detail = document.createElement("small");
+        detail.textContent = "Seleccionar empresa";
+        button.appendChild(detail);
+
+        button.onclick = () => {
+          selected[side] = company;
+
+          document.getElementById("selected-" + side).textContent =
+            company.name + " (" + company.ticker + ")";
+
+          results.replaceChildren();
+          updateButton();
+        };
+
+        results.appendChild(button);
+      });
+
+    } catch (error) {
+      results.textContent = error.message;
+    }
+  }
+
+  function renderCompany(company, side) {
+    const card = document.createElement("div");
+    card.className = "panel";
+
+    const name = document.createElement("div");
+    name.className = "company-name";
+    name.textContent = company.company;
+
+    const ticker = document.createElement("div");
+    ticker.className = "ticker";
+    ticker.textContent = selected[side].ticker;
+
+    const period = document.createElement("div");
+    period.className = "period";
+    period.textContent = "Cierre fiscal: " + company.period;
+
+    card.append(name, ticker, period);
+    return card;
+  }
+
+  function renderMetrics(a, b) {
+    const rows = [
+      ["Ingresos", money(a.revenue), money(b.revenue)],
+      ["Crecimiento de ingresos", percent(a.revenueGrowth), percent(b.revenueGrowth)],
+      ["Resultado operativo", money(a.operatingIncome), money(b.operatingIncome)],
+      ["Margen operativo", percent(a.operatingMargin), percent(b.operatingMargin)],
+      ["Resultado neto", money(a.netIncome), money(b.netIncome)],
+      ["Margen neto", percent(a.netMargin), percent(b.netMargin)],
+      ["Activos", money(a.assets), money(b.assets)],
+      ["Pasivos", money(a.liabilities), money(b.liabilities)],
+      ["Efectivo", money(a.cash), money(b.cash)],
+      ["Deuda", money(a.debt), money(b.debt)],
+      ["Deuda / activos", percent(a.debtToAssets), percent(b.debtToAssets)]
+    ];
+
+    const body = document.getElementById("metrics-body");
+    body.replaceChildren();
+
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+
+      row.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      body.appendChild(tr);
+    });
+
+    document.getElementById("heading-a").textContent = selected.a.ticker;
+    document.getElementById("heading-b").textContent = selected.b.ticker;
+  }
+
+  function renderChart(company, side, maxRevenue) {
+    const card = document.createElement("div");
+    card.className = "panel";
+
+    const title = document.createElement("div");
+    title.className = "chart-company";
+    title.textContent = company.company + " · " + selected[side].ticker;
+    card.appendChild(title);
+
+    company.revenueHistory.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "year-row";
+
+      const label = document.createElement("div");
+      label.className = "year-label";
+
+      const year = document.createElement("span");
+      year.textContent = item.year;
+
+      const value = document.createElement("span");
+      value.textContent = money(item.value);
+
+      label.append(year, value);
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.width = Math.max(0, item.value / maxRevenue * 100) + "%";
+
+      track.appendChild(bar);
+      row.append(label, track);
+      card.appendChild(row);
+    });
+
+    return card;
+  }
+
+  function renderSources(a, b) {
+    const container = document.getElementById("sources");
+    container.replaceChildren();
+
+    [
+      ["Presentaciones SEC · " + selected.a.ticker, a.sources.filings],
+      ["Datos estructurados · " + selected.a.ticker, a.sources.companyFacts],
+      ["Presentaciones SEC · " + selected.b.ticker, b.sources.filings],
+      ["Datos estructurados · " + selected.b.ticker, b.sources.companyFacts]
+    ].forEach(([label, url]) => {
+      if (!url) return;
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = label + " ↗";
+      container.appendChild(link);
+    });
+  }
+
+  async function compareCompanies() {
+    if (!selected.a || !selected.b) return;
+
+    if (selected.a.cik === selected.b.cik) {
+      document.getElementById("status").textContent =
+        "Elegí dos empresas diferentes.";
+      return;
+    }
+
+    const button = document.getElementById("compare-button");
+    const status = document.getElementById("status");
+
+    button.disabled = true;
+    button.textContent = "Comparando...";
+    status.textContent = "Consultando información pública de ambas empresas...";
+
+    try {
+      const response = await fetch(
+        "/api/compare?a=" + selected.a.cik + "&b=" + selected.b.cik
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.error || "No se pudo realizar la comparación.");
+
+      const a = data.comparison.companyA;
+      const b = data.comparison.companyB;
+
+      document.getElementById("company-cards").replaceChildren(
+        renderCompany(a, "a"),
+        renderCompany(b, "b")
+      );
+
+      renderMetrics(a.metrics, b.metrics);
+
+      const maxRevenue = Math.max(
+        ...a.revenueHistory.map(x => x.value),
+        ...b.revenueHistory.map(x => x.value),
+        1
+      );
+
+      document.getElementById("charts").replaceChildren(
+        renderChart(a, "a", maxRevenue),
+        renderChart(b, "b", maxRevenue)
+      );
+
+      renderSources(a, b);
+
+      document.getElementById("report").style.display = "block";
+      status.textContent = "Comparación generada correctamente.";
+
+      document.getElementById("report").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Comparar empresas ↗";
+      updateButton();
+    }
+  }
+</script>
+</body>
+  </html>
+  
