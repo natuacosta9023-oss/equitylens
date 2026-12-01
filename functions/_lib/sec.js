@@ -1,3 +1,4 @@
+
 const SEC_HEADERS = {
   "User-Agent": "EquityLens/1.0 nehuamaya@gmail.com",
   Accept: "application/json",
@@ -58,67 +59,91 @@ export async function searchCompanies(query) {
     }));
 }
 
-function annualFacts(facts, tags) {
-  const gaap = facts.facts?.["us-gaap"] ?? {};
+function validAnnualEntries(facts, tag) {
+  const entries = facts.facts?.["us-gaap"]?.[tag]?.units?.USD ?? [];
 
-  for (const tag of tags) {
-    const entries = gaap[tag]?.units?.USD;
-    if (!entries?.length) continue;
-
-    const valid = entries.filter((entry) => {
-      if (entry.form !== "10-K" || !entry.end || !entry.start) return false;
-      const days =
-        (Date.parse(entry.end) - Date.parse(entry.start)) / 86400000;
-
-      return days >= 330 && days <= 400 && (!entry.fp || entry.fp === "FY");
-    });
-
-    const latestByEnd = new Map();
-
-    for (const entry of valid) {
-      const current = latestByEnd.get(entry.end);
-
-      if (!current || (entry.filed ?? "") > (current.filed ?? "")) {
-        latestByEnd.set(entry.end, entry);
-      }
+  return entries.filter((entry) => {
+    if (
+      entry.form !== "10-K" ||
+      !entry.end ||
+      !entry.start ||
+      (entry.fp && entry.fp !== "FY")
+    ) {
+      return false;
     }
 
-    const result = [...latestByEnd.values()]
-      .sort((a, b) => a.end.localeCompare(b.end))
-      .slice(-5);
+    const days =
+      (Date.parse(entry.end) - Date.parse(entry.start)) / 86400000;
 
-    if (result.length) {
-      return result.map((entry) => ({
-        year: entry.end.slice(0, 4),
-        end: entry.end,
-        value: entry.val,
-      }));
+    return days >= 330 && days <= 400;
+  });
+}
+
+function annualFacts(facts, tags, targetEnd = null) {
+  const candidates = tags.map((tag, index) => {
+    const entries = validAnnualEntries(facts, tag)
+      .filter((entry) => !targetEnd || entry.end === targetEnd);
+
+    const latestEnd = entries.reduce(
+      (latest, entry) =>
+        !latest || entry.end > latest ? entry.end : latest,
+      null
+    );
+
+    return { tag, index, entries, latestEnd };
+  }).filter((item) => item.entries.length > 0);
+
+  if (!candidates.length) return [];
+
+  candidates.sort((a, b) => {
+    if (a.latestEnd !== b.latestEnd) {
+      return b.latestEnd.localeCompare(a.latestEnd);
+    }
+
+    if (a.entries.length !== b.entries.length) {
+      return b.entries.length - a.entries.length;
+    }
+
+    return a.index - b.index;
+  });
+
+  const selected = candidates[0];
+  const latestByEnd = new Map();
+
+  for (const entry of selected.entries) {
+    const current = latestByEnd.get(entry.end);
+
+    if (!current || (entry.filed ?? "") > (current.filed ?? "")) {
+      latestByEnd.set(entry.end, entry);
     }
   }
 
-  return [];
+  return [...latestByEnd.values()]
+    .sort((a, b) => a.end.localeCompare(b.end))
+    .slice(-5)
+    .map((entry) => ({
+      year: entry.end.slice(0, 4),
+      end: entry.end,
+      value: entry.val,
+    }));
 }
 
 function instantFact(facts, tags, asOf) {
   const gaap = facts.facts?.["us-gaap"] ?? {};
 
   for (const tag of tags) {
-    const entries = gaap[tag]?.units?.USD;
-    if (!entries?.length) continue;
+    const entries = gaap[tag]?.units?.USD ?? [];
 
-    const valid = entries.filter(
-      (entry) =>
-        entry.form === "10-K" &&
-        entry.end &&
-        !entry.start &&
-        entry.end <= asOf
-    );
-
-    valid.sort(
-      (a, b) =>
-        b.end.localeCompare(a.end) ||
+    const valid = entries
+      .filter(
+        (entry) =>
+          entry.form === "10-K" &&
+          entry.end === asOf &&
+          !entry.start
+      )
+      .sort((a, b) =>
         (b.filed ?? "").localeCompare(a.filed ?? "")
-    );
+      );
 
     if (valid.length) {
       return { value: valid[0].val, end: valid[0].end };
@@ -135,43 +160,55 @@ export function buildReport(facts, cik) {
     "SalesRevenueNet",
   ]);
 
-  const operating = annualFacts(facts, ["OperatingIncomeLoss"]);
-  const net = annualFacts(facts, ["NetIncomeLoss"]);
+  const period = revenue.at(-1)?.end ?? null;
+
+  const operating = period
+    ? annualFacts(facts, ["OperatingIncomeLoss"], period)
+    : [];
+
+  const net = period
+    ? annualFacts(facts, ["NetIncomeLoss"], period)
+    : [];
 
   const latestRevenue = revenue.at(-1)?.value ?? null;
   const priorRevenue = revenue.at(-2)?.value ?? null;
   const latestOperating = operating.at(-1)?.value ?? null;
   const latestNet = net.at(-1)?.value ?? null;
 
-  const period =
-    revenue.at(-1)?.end ??
-    operating.at(-1)?.end ??
-    net.at(-1)?.end ??
-    new Date().toISOString().slice(0, 10);
+  const assets = period
+    ? instantFact(facts, ["Assets"], period)
+    : null;
 
-  const assets = instantFact(facts, ["Assets"], period);
-  const liabilities = instantFact(facts, ["Liabilities"], period);
+  const liabilities = period
+    ? instantFact(facts, ["Liabilities"], period)
+    : null;
 
-  const cash = instantFact(
-    facts,
-    [
-      "CashAndCashEquivalentsAtCarryingValue",
-      "CashCashEquivalentsRestrictedCashAndCashEquivalents",
-    ],
-    period
-  );
+  const cash = period
+    ? instantFact(
+        facts,
+        [
+          "CashAndCashEquivalentsAtCarryingValue",
+          "CashCashEquivalentsRestrictedCashAndCashEquivalents",
+        ],
+        period
+      )
+    : null;
 
-  const longDebt = instantFact(
-    facts,
-    ["LongTermDebtNoncurrent", "LongTermDebt"],
-    period
-  );
+  const longDebt = period
+    ? instantFact(
+        facts,
+        ["LongTermDebtNoncurrent", "LongTermDebt"],
+        period
+      )
+    : null;
 
-  const currentDebt = instantFact(
-    facts,
-    ["LongTermDebtCurrent", "ShortTermBorrowings"],
-    period
-  );
+  const currentDebt = period
+    ? instantFact(
+        facts,
+        ["LongTermDebtCurrent", "ShortTermBorrowings"],
+        period
+      )
+    : null;
 
   const debt =
     longDebt || currentDebt
@@ -184,39 +221,55 @@ export function buildReport(facts, cik) {
     period,
     metrics: {
       revenue: latestRevenue,
+
       revenueGrowth:
-        latestRevenue != null && priorRevenue != null && priorRevenue !== 0
+        latestRevenue != null &&
+        priorRevenue != null &&
+        priorRevenue !== 0
           ? (latestRevenue - priorRevenue) / Math.abs(priorRevenue)
           : null,
+
       operatingIncome: latestOperating,
+
       operatingMargin:
         latestOperating != null && latestRevenue
           ? latestOperating / latestRevenue
           : null,
+
       netIncome: latestNet,
+
       netMargin:
         latestNet != null && latestRevenue
           ? latestNet / latestRevenue
           : null,
+
       assets: assets?.value ?? null,
       liabilities: liabilities?.value ?? null,
       cash: cash?.value ?? null,
       debt,
+
       debtToAssets:
-        assets?.value && debt != null ? debt / assets.value : null,
+        assets?.value && debt != null
+          ? debt / assets.value
+          : null,
     },
+
     revenueHistory: revenue,
+
     sources: {
       companyFacts: `${FACTS_URL}${String(cik).padStart(10, "0")}.json`,
       filings: `https://www.sec.gov/edgar/browse/?CIK=${cik}`,
     },
+
     methodology:
-      "Cifras anuales de formularios 10-K. Los ratios son cálculos propios sobre cifras reportadas. Los datos faltantes no se estiman.",
+      "Cifras anuales de formularios 10-K. Los resultados y el balance se comparan con el mismo cierre fiscal que los ingresos. Los ratios son cálculos propios. Los datos faltantes no se estiman.",
   };
 }
 
 export async function companyReport(cik) {
   const url = `${FACTS_URL}${String(cik).padStart(10, "0")}.json`;
   const facts = await secJson(url, 3600);
+
   return buildReport(facts, cik);
-                                           }
+    }
+      
