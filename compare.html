@@ -18,6 +18,7 @@
       --muted: #91a49a;
       --green: #8de0a9;
       --green2: #4cae76;
+      --blue: #75a9ef;
       --red: #f19b91;
     }
 
@@ -267,42 +268,92 @@
 
     tr:last-child td { border-bottom: 0; }
 
-    .chart-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    .comparison-chart {
       margin: 18px 0 25px;
     }
 
-    .chart-company {
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 22px;
       color: var(--muted);
       font-size: 12px;
-      margin-bottom: 16px;
     }
 
-    .year-row { margin: 13px 0; }
-
-    .year-label {
+    .legend-item {
       display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      margin-bottom: 6px;
+      align-items: center;
+      gap: 8px;
     }
 
-    .year-label span:last-child { color: var(--muted); }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-a { background: var(--green2); }
+    .legend-b { background: var(--blue); }
+
+    .chart-year {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-year:last-child { border-bottom: 0; }
+
+    .chart-year-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .series-row {
+      display: grid;
+      grid-template-columns: 85px minmax(0, 1fr) 100px;
+      align-items: center;
+      gap: 10px;
+      margin: 9px 0;
+    }
+
+    .series-label {
+      color: var(--muted);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .bar-track {
-      height: 8px;
+      height: 10px;
       background: #26352e;
       border-radius: 20px;
       overflow: hidden;
+      min-width: 0;
     }
 
     .bar {
       height: 100%;
-      background: var(--green2);
       border-radius: 20px;
+      min-width: 0;
+    }
+
+    .bar-a { background: var(--green2); }
+    .bar-b { background: var(--blue); }
+
+    .series-value {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .chart-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px 0;
     }
 
     .source-links {
@@ -331,13 +382,19 @@
     }
 
     @media (max-width: 650px) {
-      .search-grid, .company-grid, .chart-grid {
+      .search-grid, .company-grid {
         grid-template-columns: 1fr;
       }
+
       .hero { padding-top: 40px; }
       .panel { padding: 16px; }
       .search-row { flex-direction: column; }
       .search-row button { width: 100%; }
+
+      .series-row {
+        grid-template-columns: 65px minmax(0, 1fr) 85px;
+        gap: 7px;
+      }
     }
   </style>
 </head>
@@ -352,7 +409,7 @@
 
 <main class="container">
   <section class="hero">
-    <div class="eyebrow">EQUITYLENS · EL / 002</div>
+    <div class="eyebrow">EQUITYLENS · EL / 003</div>
     <h1>Compará empresas.</h1>
     <p class="subtitle">
       Dos compañías. Una lectura fundamental.
@@ -418,11 +475,14 @@
 
     <div class="report-head">
       <div class="eyebrow">EVOLUCIÓN</div>
-      <h2>Ingresos por ejercicio</h2>
-      <p>Comparación de los últimos ejercicios anuales disponibles.</p>
+      <h2>Ingresos: comparación directa</h2>
+      <p>
+        Cada ejercicio utiliza la misma escala para ambas compañías.
+        Los valores se muestran en dólares estadounidenses.
+      </p>
     </div>
 
-    <div id="charts" class="chart-grid"></div>
+    <div id="charts" class="comparison-chart"></div>
 
     <div id="sources" class="source-links"></div>
 
@@ -453,6 +513,7 @@
 
   const money = value => {
     if (value == null) return "Sin dato";
+
     return new Intl.NumberFormat("es-AR", {
       style: "currency",
       currency: "USD",
@@ -463,6 +524,7 @@
 
   const percent = value => {
     if (value == null) return "Sin dato";
+
     return (value * 100).toLocaleString("es-AR", {
       maximumFractionDigits: 1
     }) + "%";
@@ -581,43 +643,127 @@
     document.getElementById("heading-b").textContent = selected.b.ticker;
   }
 
-  function renderChart(company, side, maxRevenue) {
-    const card = document.createElement("div");
-    card.className = "panel";
+  function renderComparisonChart(a, b) {
+    const container = document.createElement("div");
+    container.className = "panel";
 
-    const title = document.createElement("div");
-    title.className = "chart-company";
-    title.textContent = company.company + " · " + selected[side].ticker;
-    card.appendChild(title);
+    const legend = document.createElement("div");
+    legend.className = "chart-legend";
 
-    company.revenueHistory.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "year-row";
+    const legendA = document.createElement("div");
+    legendA.className = "legend-item";
 
-      const label = document.createElement("div");
-      label.className = "year-label";
+    const dotA = document.createElement("span");
+    dotA.className = "legend-dot legend-a";
 
-      const year = document.createElement("span");
-      year.textContent = item.year;
+    const labelA = document.createElement("span");
+    labelA.textContent = selected.a.ticker;
 
-      const value = document.createElement("span");
-      value.textContent = money(item.value);
+    legendA.append(dotA, labelA);
 
-      label.append(year, value);
+    const legendB = document.createElement("div");
+    legendB.className = "legend-item";
 
-      const track = document.createElement("div");
-      track.className = "bar-track";
+    const dotB = document.createElement("span");
+    dotB.className = "legend-dot legend-b";
 
-      const bar = document.createElement("div");
-      bar.className = "bar";
-      bar.style.width = Math.max(0, item.value / maxRevenue * 100) + "%";
+    const labelB = document.createElement("span");
+    labelB.textContent = selected.b.ticker;
 
-      track.appendChild(bar);
-      row.append(label, track);
-      card.appendChild(row);
+    legendB.append(dotB, labelB);
+
+    legend.append(legendA, legendB);
+    container.appendChild(legend);
+
+    const historyA = Array.isArray(a.revenueHistory) ? a.revenueHistory : [];
+    const historyB = Array.isArray(b.revenueHistory) ? b.revenueHistory : [];
+
+    const valuesA = new Map(
+      historyA.map(item => [String(item.year), item.value])
+    );
+
+    const valuesB = new Map(
+      historyB.map(item => [String(item.year), item.value])
+    );
+
+    const years = [...new Set([
+      ...historyA.map(item => String(item.year)),
+      ...historyB.map(item => String(item.year))
+    ])].sort((x, y) => Number(x) - Number(y));
+
+    if (years.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "chart-empty";
+      empty.textContent = "No hay historial de ingresos disponible para comparar.";
+      container.appendChild(empty);
+      return container;
+    }
+
+    const allValues = [
+      ...historyA.map(item => item.value),
+      ...historyB.map(item => item.value)
+    ].filter(value => Number.isFinite(value) && value >= 0);
+
+    const maxRevenue = Math.max(...allValues, 1);
+
+    years.forEach(year => {
+      const yearBlock = document.createElement("div");
+      yearBlock.className = "chart-year";
+
+      const yearTitle = document.createElement("div");
+      yearTitle.className = "chart-year-title";
+      yearTitle.textContent = "Ejercicio " + year;
+
+      yearBlock.appendChild(yearTitle);
+
+      [
+        {
+          ticker: selected.a.ticker,
+          value: valuesA.get(year),
+          className: "bar-a"
+        },
+        {
+          ticker: selected.b.ticker,
+          value: valuesB.get(year),
+          className: "bar-b"
+        }
+      ].forEach(series => {
+        const row = document.createElement("div");
+        row.className = "series-row";
+
+        const label = document.createElement("div");
+        label.className = "series-label";
+        label.textContent = series.ticker;
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+
+        const bar = document.createElement("div");
+        bar.className = "bar " + series.className;
+
+        const hasValue =
+          typeof series.value === "number" &&
+          Number.isFinite(series.value) &&
+          series.value >= 0;
+
+        bar.style.width = hasValue
+          ? (series.value / maxRevenue * 100) + "%"
+          : "0%";
+
+        track.appendChild(bar);
+
+        const value = document.createElement("div");
+        value.className = "series-value";
+        value.textContent = hasValue ? money(series.value) : "Sin dato";
+
+        row.append(label, track, value);
+        yearBlock.appendChild(row);
+      });
+
+      container.appendChild(yearBlock);
     });
 
-    return card;
+    return container;
   }
 
   function renderSources(a, b) {
@@ -664,48 +810,8 @@
 
       const data = await response.json();
 
-      if (!response.ok) throw new Error(data.error || "No se pudo realizar la comparación.");
+      if (!response.ok) {
+        throw new Error(data.error || "No se pudo realizar la comparación.");
+      }
 
-      const a = data.comparison.companyA;
-      const b = data.comparison.companyB;
-
-      document.getElementById("company-cards").replaceChildren(
-        renderCompany(a, "a"),
-        renderCompany(b, "b")
-      );
-
-      renderMetrics(a.metrics, b.metrics);
-
-      const maxRevenue = Math.max(
-        ...a.revenueHistory.map(x => x.value),
-        ...b.revenueHistory.map(x => x.value),
-        1
-      );
-
-      document.getElementById("charts").replaceChildren(
-        renderChart(a, "a", maxRevenue),
-        renderChart(b, "b", maxRevenue)
-      );
-
-      renderSources(a, b);
-
-      document.getElementById("report").style.display = "block";
-      status.textContent = "Comparación generada correctamente.";
-
-      document.getElementById("report").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-      button.textContent = "Comparar empresas ↗";
-      updateButton();
-    }
-  }
-</script>
-</body>
-  </html>
-  
+      const a = d
