@@ -14,7 +14,12 @@ async function secJson(url, ttl = 3600) {
   });
 
   if (!response.ok) {
-    const error = new Error(`La fuente de datos respondió con HTTP ${response.status}.`);
+    const responseBody = await response.text();
+
+    const error = new Error(
+      `SEC HTTP ${response.status}: ${responseBody.slice(0, 1500)}`
+    );
+
     error.status = response.status;
     throw error;
   }
@@ -183,5 +188,5 @@ export async function companyReport(cik) {
   const url = `${FACTS_URL}${String(cik).padStart(10, "0")}.json`;
   const facts = await secJson(url, 3600);
   return buildReport(facts, cik);
-}
-  
+      }
+          
