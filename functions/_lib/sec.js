@@ -1,6 +1,6 @@
 
 const SEC_HEADERS = {
-  "User-Agent": "EquityLens/1.0 (public financial research tool)",
+  "User-Agent": "EquityLens/1.0 (contact: nehuamaya@gmail.com)",
   Accept: "application/json",
 };
 
@@ -109,6 +109,7 @@ export function buildReport(facts, cik) {
     "Revenues",
     "SalesRevenueNet",
   ]);
+
   const operating = annualFacts(facts, ["OperatingIncomeLoss"]);
   const net = annualFacts(facts, ["NetIncomeLoss"]);
 
@@ -125,10 +126,12 @@ export function buildReport(facts, cik) {
 
   const assets = instantFact(facts, ["Assets"], period);
   const liabilities = instantFact(facts, ["Liabilities"], period);
+
   const cash = instantFact(facts, [
     "CashAndCashEquivalentsAtCarryingValue",
     "CashCashEquivalentsRestrictedCashAndCashEquivalents",
   ], period);
+
   const longDebt = instantFact(facts, ["LongTermDebtNoncurrent", "LongTermDebt"], period);
   const currentDebt = instantFact(facts, ["LongTermDebtCurrent", "ShortTermBorrowings"], period);
 
@@ -148,18 +151,23 @@ export function buildReport(facts, cik) {
           ? (latestRevenue - priorRevenue) / Math.abs(priorRevenue)
           : null,
       operatingIncome: latestOperating,
-      operatingMargin: latestOperating != null && latestRevenue
-        ? latestOperating / latestRevenue
-        : null,
+      operatingMargin:
+        latestOperating != null && latestRevenue
+          ? latestOperating / latestRevenue
+          : null,
       netIncome: latestNet,
-      netMargin: latestNet != null && latestRevenue
-        ? latestNet / latestRevenue
-        : null,
+      netMargin:
+        latestNet != null && latestRevenue
+          ? latestNet / latestRevenue
+          : null,
       assets: assets?.value ?? null,
       liabilities: liabilities?.value ?? null,
       cash: cash?.value ?? null,
       debt,
-      debtToAssets: assets?.value && debt != null ? debt / assets.value : null,
+      debtToAssets:
+        assets?.value && debt != null
+          ? debt / assets.value
+          : null,
     },
     revenueHistory: revenue,
     sources: {
@@ -175,5 +183,4 @@ export async function companyReport(cik) {
   const url = `${FACTS_URL}${String(cik).padStart(10, "0")}.json`;
   const facts = await secJson(url, 3600);
   return buildReport(facts, cik);
-      }
-    
+}
