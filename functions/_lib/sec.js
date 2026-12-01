@@ -1,6 +1,6 @@
 
 const SEC_HEADERS = {
-  "User-Agent": "EquityLens/1.0 (contact: nehuamaya@gmail.com)",
+  "User-Agent": "EquityLens/1.0 nehuamaya@gmail.com",
   Accept: "application/json",
 };
 
@@ -184,3 +184,4 @@ export async function companyReport(cik) {
   const facts = await secJson(url, 3600);
   return buildReport(facts, cik);
 }
+  
