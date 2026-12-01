@@ -1,10 +1,8 @@
-
 const SEC_HEADERS = {
   "User-Agent": "EquityLens/1.0 nehuamaya@gmail.com",
   Accept: "application/json",
 };
 
-const TICKERS_URL = "https://www.sec.gov/files/company_tickers.json";
 const FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK";
 
 async function secJson(url, ttl = 3600) {
@@ -14,12 +12,7 @@ async function secJson(url, ttl = 3600) {
   });
 
   if (!response.ok) {
-    const responseBody = await response.text();
-
-    const error = new Error(
-      `SEC HTTP ${response.status}: ${responseBody.slice(0, 1500)}`
-    );
-
+    const error = new Error(`SEC HTTP ${response.status}`);
     error.status = response.status;
     throw error;
   }
@@ -28,23 +21,41 @@ async function secJson(url, ttl = 3600) {
 }
 
 export async function searchCompanies(query) {
-  const raw = await secJson(TICKERS_URL, 86400);
+  const response = await fetch(
+    "https://equitylens-86h.pages.dev/company_tickers.json"
+  );
+
+  if (!response.ok) {
+    throw new Error("No se pudo cargar el catálogo de empresas.");
+  }
+
+  const raw = await response.json();
   const rows = Array.isArray(raw) ? raw : Object.values(raw);
   const q = query.trim().toUpperCase();
 
-  const exact = rows.filter((item) => item.ticker.toUpperCase() === q);
-  const tickerMatches = rows.filter(
-    (item) => item.ticker.toUpperCase().startsWith(q) && item.ticker.toUpperCase() !== q
-  );
-  const nameMatches = rows.filter(
-    (item) => item.title.toUpperCase().includes(q) && !item.ticker.toUpperCase().startsWith(q)
+  const exact = rows.filter(
+    (item) => item.ticker.toUpperCase() === q
   );
 
-  return [...exact, ...tickerMatches, ...nameMatches].slice(0, 8).map((item) => ({
-    cik: Number(item.cik_str),
-    ticker: item.ticker,
-    name: item.title,
-  }));
+  const tickerMatches = rows.filter(
+    (item) =>
+      item.ticker.toUpperCase().startsWith(q) &&
+      item.ticker.toUpperCase() !== q
+  );
+
+  const nameMatches = rows.filter(
+    (item) =>
+      item.title.toUpperCase().includes(q) &&
+      !item.ticker.toUpperCase().startsWith(q)
+  );
+
+  return [...exact, ...tickerMatches, ...nameMatches]
+    .slice(0, 8)
+    .map((item) => ({
+      cik: Number(item.cik_str),
+      ticker: item.ticker,
+      name: item.title,
+    }));
 }
 
 function annualFacts(facts, tags) {
@@ -56,7 +67,9 @@ function annualFacts(facts, tags) {
 
     const valid = entries.filter((entry) => {
       if (entry.form !== "10-K" || !entry.end || !entry.start) return false;
-      const days = (Date.parse(entry.end) - Date.parse(entry.start)) / 86400000;
+      const days =
+        (Date.parse(entry.end) - Date.parse(entry.start)) / 86400000;
+
       return days >= 330 && days <= 400 && (!entry.fp || entry.fp === "FY");
     });
 
@@ -64,6 +77,7 @@ function annualFacts(facts, tags) {
 
     for (const entry of valid) {
       const current = latestByEnd.get(entry.end);
+
       if (!current || (entry.filed ?? "") > (current.filed ?? "")) {
         latestByEnd.set(entry.end, entry);
       }
@@ -93,11 +107,17 @@ function instantFact(facts, tags, asOf) {
     if (!entries?.length) continue;
 
     const valid = entries.filter(
-      (entry) => entry.form === "10-K" && entry.end && !entry.start && entry.end <= asOf
+      (entry) =>
+        entry.form === "10-K" &&
+        entry.end &&
+        !entry.start &&
+        entry.end <= asOf
     );
 
     valid.sort(
-      (a, b) => b.end.localeCompare(a.end) || (b.filed ?? "").localeCompare(a.filed ?? "")
+      (a, b) =>
+        b.end.localeCompare(a.end) ||
+        (b.filed ?? "").localeCompare(a.filed ?? "")
     );
 
     if (valid.length) {
@@ -132,13 +152,26 @@ export function buildReport(facts, cik) {
   const assets = instantFact(facts, ["Assets"], period);
   const liabilities = instantFact(facts, ["Liabilities"], period);
 
-  const cash = instantFact(facts, [
-    "CashAndCashEquivalentsAtCarryingValue",
-    "CashCashEquivalentsRestrictedCashAndCashEquivalents",
-  ], period);
+  const cash = instantFact(
+    facts,
+    [
+      "CashAndCashEquivalentsAtCarryingValue",
+      "CashCashEquivalentsRestrictedCashAndCashEquivalents",
+    ],
+    period
+  );
 
-  const longDebt = instantFact(facts, ["LongTermDebtNoncurrent", "LongTermDebt"], period);
-  const currentDebt = instantFact(facts, ["LongTermDebtCurrent", "ShortTermBorrowings"], period);
+  const longDebt = instantFact(
+    facts,
+    ["LongTermDebtNoncurrent", "LongTermDebt"],
+    period
+  );
+
+  const currentDebt = instantFact(
+    facts,
+    ["LongTermDebtCurrent", "ShortTermBorrowings"],
+    period
+  );
 
   const debt =
     longDebt || currentDebt
@@ -170,9 +203,7 @@ export function buildReport(facts, cik) {
       cash: cash?.value ?? null,
       debt,
       debtToAssets:
-        assets?.value && debt != null
-          ? debt / assets.value
-          : null,
+        assets?.value && debt != null ? debt / assets.value : null,
     },
     revenueHistory: revenue,
     sources: {
@@ -188,5 +219,4 @@ export async function companyReport(cik) {
   const url = `${FACTS_URL}${String(cik).padStart(10, "0")}.json`;
   const facts = await secJson(url, 3600);
   return buildReport(facts, cik);
-      }
-          
+                                           }
