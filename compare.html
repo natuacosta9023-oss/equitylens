@@ -20,7 +20,6 @@
       --green: #8de0a9;
       --green2: #4cae76;
       --blue: #75a9ef;
-      --red: #f19b91;
       --yellow: #e7c77b;
     }
 
@@ -503,7 +502,7 @@
 
 <main class="container">
   <section class="hero">
-    <div class="eyebrow">EQUITYLENS · EL / 005</div>
+    <div class="eyebrow">EQUITYLENS · EL / 006</div>
     <h1>Compará empresas.</h1>
     <p class="subtitle">
       Dos compañías. Una lectura fundamental.
@@ -744,6 +743,8 @@
     document.getElementById("heading-b").textContent = selected.b.ticker;
   }
 
+  // ANÁLISIS FUNDAMENTAL EL / 006
+
   function renderInterpretation(companyA, companyB) {
     const a = companyA.metrics || {};
     const b = companyB.metrics || {};
@@ -756,22 +757,25 @@
     const eyebrow = document.createElement("div");
     eyebrow.className = "eyebrow";
     eyebrow.textContent = "ANÁLISIS AUTOMÁTICO";
-    section.appendChild(eyebrow);
 
     const title = document.createElement("h2");
     title.textContent = "Lectura fundamental";
-    section.appendChild(title);
 
     const intro = document.createElement("p");
     intro.className = "section-intro";
     intro.textContent =
-      "Los indicadores se organizan por dimensión financiera. Cada comparación describe una característica distinta y debe interpretarse en su contexto.";
-    section.appendChild(intro);
+      "Una comparación organizada por dimensiones financieras. " +
+      "Los resultados describen diferencias observables, no determinan " +
+      "por sí solos cuál empresa es mejor.";
+
+    section.append(eyebrow, title, intro);
 
     const counts = {
-      growth: { a: 0, b: 0, total: 0 },
-      profitability: { a: 0, b: 0, total: 0 },
-      debt: { a: 0, b: 0, total: 0 }
+      growth: { a: 0, b: 0, ties: 0, total: 0, missing: 0 },
+      profitability: { a: 0, b: 0, ties: 0, total: 0, missing: 0 },
+      results: { a: 0, b: 0, ties: 0, total: 0, missing: 0 },
+      structure: { a: 0, b: 0, ties: 0, total: 0, missing: 0 },
+      scale: { a: 0, b: 0, ties: 0, total: 0, missing: 0 }
     };
 
     function makeCategory(titleText, tagText) {
@@ -799,20 +803,18 @@
       return grid;
     }
 
-    function addInsight(grid, label, key, higherIsBetter, formatter, explanation, countGroup) {
-      const x = a[key];
-      const y = b[key];
-
-      if (
-        x == null || y == null ||
-        !Number.isFinite(Number(x)) ||
-        !Number.isFinite(Number(y))
-      ) {
-        return;
-      }
-
-      const valueA = Number(x);
-      const valueB = Number(y);
+    function addInsight(
+      grid,
+      label,
+      valueA,
+      valueB,
+      direction,
+      formatter,
+      explanation,
+      countGroup,
+      winnerLabels = {}
+    ) {
+      const group = counts[countGroup];
 
       const card = document.createElement("div");
       card.className = "insight-card";
@@ -827,43 +829,61 @@
       const detail = document.createElement("div");
       detail.className = "insight-detail";
 
-      const group = counts[countGroup];
+      const validA =
+        valueA != null && Number.isFinite(Number(valueA));
 
-      if (valueA === valueB) {
+      const validB =
+        valueB != null && Number.isFinite(Number(valueB));
+
+      if (!validA || !validB) {
+        group.missing++;
+
         result.classList.add("insight-neutral");
-        result.textContent = "Valores iguales";
+        result.textContent = "Datos insuficientes";
+
         detail.textContent =
-          nameA + ": " + formatter(valueA) +
-          " · " + nameB + ": " + formatter(valueB);
+          "No hay
+ datos comparables para ambas compañías en este indicador.";
+
       } else {
-        const aLeads = higherIsBetter
-          ? valueA > valueB
-          : valueA < valueB;
+        const x = Number(valueA);
+        const y = Number(valueB);
 
-         const winnerName = aLeads ? nameA : nameB;
+        group.total++;
 
-        if (aLeads) {
-          group.a++;
+        if (x === y) {
+          group.ties++;
+
+          result.classList.add("insight-neutral");
+          result.textContent = "Valores iguales";
+
         } else {
-          group.b++;
-        }
+          const aLeads = direction === "lower"
+            ? x < y
+            : x > y;
 
-        result.textContent =
-          winnerName + " presenta el valor favorable";
+          if (aLeads) {
+            group.a++;
+            result.textContent =
+              nameA + " · " + (winnerLabels.a || "Valor favorable");
+          } else {
+            group.b++;
+            result.textContent =
+              nameB + " · " + (winnerLabels.b || "Valor favorable");
+          }
+        }
 
         detail.textContent =
           explanation + " " +
-          nameA + ": " + formatter(valueA) +
-          " · " + nameB + ": " + formatter(valueB);
+          nameA + ": " + formatter(x) +
+          " · " + nameB + ": " + formatter(y);
       }
-
-      group.total++;
 
       card.append(metricLabel, result, detail);
       grid.appendChild(card);
     }
 
-    // CRECIMIENTO
+    // 1. CRECIMIENTO
 
     const growthGrid = makeCategory(
       "Crecimiento",
@@ -873,70 +893,152 @@
     addInsight(
       growthGrid,
       "Crecimiento de ingresos",
-      "revenueGrowth",
-      true,
+      a.revenueGrowth,
+      b.revenueGrowth,
+      "higher",
       percent,
-      "Un mayor crecimiento indica una expansión interanual superior.",
-      "growth"
+      "Mide cuánto aumentaron o disminuyeron los ingresos respecto del ejercicio anterior.",
+      "growth",
+      {
+        a: "Mayor crecimiento",
+        b: "Mayor crecimiento"
+      }
     );
 
-    // RENTABILIDAD
+    // 2. RENTABILIDAD
 
     const profitabilityGrid = makeCategory(
       "Rentabilidad",
-      "EFICIENCIA"
+      "MÁRGENES"
     );
 
     addInsight(
       profitabilityGrid,
       "Margen operativo",
-      "operatingMargin",
-      true,
+      a.operatingMargin,
+      b.operatingMargin,
+      "higher",
       percent,
-      "Un margen mayor representa más resultado operativo por cada dólar de ingresos.",
-      "profitability"
+      "Indica qué proporción de los ingresos queda como resultado operativo.",
+      "profitability",
+      {
+        a: "Mayor margen operativo",
+        b: "Mayor margen operativo"
+      }
     );
 
     addInsight(
       profitabilityGrid,
       "Margen neto",
-      "netMargin",
-      true,
+      a.netMargin,
+      b.netMargin,
+      "higher",
       percent,
-      "Un margen mayor representa más beneficio neto por cada dólar de ingresos.",
-      "profitability"
+      "Indica qué proporción de los ingresos termina convirtiéndose en beneficio neto.",
+      "profitability",
+      {
+        a: "Mayor margen neto",
+        b: "Mayor margen neto"
+      }
+    );
+
+    // 3. RESULTADOS ABSOLUTOS
+
+    const resultsGrid = makeCategory(
+      "Resultados",
+      "BENEFICIOS"
     );
 
     addInsight(
-      profitabilityGrid,
-      "Resultado neto",
-      "netIncome",
-      true,
+      resultsGrid,
+      "Resultado operativo",
+      a.operatingIncome,
+      b.operatingIncome,
+      "higher",
       money,
-      "Un resultado neto mayor representa una cantidad superior de beneficio.",
-      "profitability"
-    );
-
-    // ESTRUCTURA FINANCIERA
-
-    const debtGrid = makeCategory(
-      "Estructura financiera",
-      "SOLIDEZ"
+      "Compara el importe del resultado generado por las operaciones. También depende de la escala del negocio.",
+      "results",
+      {
+        a: "Mayor resultado operativo",
+        b: "Mayor resultado operativo"
+      }
     );
 
     addInsight(
-      debtGrid,
-      "Deuda / activos",
-      "debtToAssets",
-      false,
-      percent,
-      "Un ratio menor indica menos deuda en relación con los activos.",
-      "debt"
+      resultsGrid,
+      "Resultado neto",
+      a.netIncome,
+      b.netIncome,
+      "higher",
+      money,
+      "Compara el beneficio final en términos absolutos. No equivale a tener un margen más alto.",
+      "results",
+      {
+        a: "Mayor beneficio neto",
+        b: "Mayor beneficio neto"
+      }
     );
 
-    // ESCALA
+    // 4. ESTRUCTURA FINANCIERA
 
-    counts.scale = { a: 0, b: 0, total: 0 };
+    const structureGrid = makeCategory(
+      "Estructura financiera",
+      "DEUDA Y COBERTURA"
+    );
+
+    addInsight(
+      structureGrid,
+      "Deuda / activos",
+      a.debtToAssets,
+      b.debtToAssets,
+      "lower",
+      percent,
+      "Mide qué proporción de los activos está representada por deuda. Un ratio menor indica menor deuda relativa.",
+      "structure",
+      {
+        a: "Menor deuda relativa",
+        b: "Menor deuda relativa"
+      }
+    );
+
+    // Cobertura aproximada de deuda mediante efectivo.
+
+    const cashCoverageA =
+      a.cash != null && a.debt != null && Number(a.debt) > 0
+        ? Number(a.cash) / Number(a.debt)
+        : null;
+
+    const cashCoverageB =
+      b.cash != null && b.debt != null && Number(b.debt) > 0
+        ? Number(b.cash) / Number(b.debt)
+        : null;
+
+    const multiple = value => {
+      if (value == null || !Number.isFinite(Number(value))) {
+        return "Sin dato";
+      }
+
+      return Number(value).toLocaleString("es-AR", {
+        maximumFractionDigits: 2
+      }) + "x";
+    };
+
+    addInsight(
+      structureGrid,
+      "Efectivo / deuda",
+      cashCoverageA,
+      cashCoverageB,
+      "higher",
+      multiple,
+      "Compara el efectivo disponible con la deuda reportada. Un valor mayor indica más cobertura de esa deuda mediante efectivo.",
+      "structure",
+      {
+        a: "Mayor cobertura",
+        b: "Mayor cobertura"
+      }
+    );
+
+    // 5. ESCALA DEL NEGOCIO
 
     const scaleGrid = makeCategory(
       "Escala del negocio",
@@ -946,11 +1048,16 @@
     addInsight(
       scaleGrid,
       "Ingresos",
-      "revenue",
-      true,
+      a.revenue,
+      b.revenue,
+      "higher",
       money,
-      "Un valor mayor representa una escala de ingresos superior, no necesariamente mayor eficiencia.",
-      "scale"
+      "Compara el volumen de ingresos. Una cifra mayor representa más escala, no necesariamente mayor eficiencia.",
+      "scale",
+      {
+        a: "Mayor escala de ingresos",
+        b: "Mayor escala de ingresos"
+      }
     );
 
     // RESUMEN POR DIMENSIÓN
@@ -966,30 +1073,36 @@
     const descriptions = [
       ["Crecimiento", counts.growth],
       ["Rentabilidad", counts.profitability],
-      ["Estructura financiera", counts.debt],
+      ["Resultados", counts.results],
+      ["Estructura financiera", counts.structure],
       ["Escala", counts.scale]
     ];
 
-    const lines = descriptions
-      .filter(item => item[1].total > 0)
-      .map(([label, group]) => {
-        return label + ": " +
-          nameA + " (" + group.a + ") · " +
-          nameB + " (" + group.b + ") · " +
-          group.total + " indicador(es).";
-      });
+    const lines = descriptions.map(([label, group]) => {
+      return label + ": " +
+        nameA + " (" + group.a + ") · " +
+        nameB + " (" + group.b + ") · " +
+        group.ties + " empate(s) · " +
+        group.total + " indicador(es) comparables.";
+    });
 
-    summaryText.textContent = lines.length
-      ? lines.join(" ")
-      : "No hay suficientes datos comparables para generar una lectura.";
+    summaryText.textContent = lines.join(" ");
 
     summary.append(summaryTitle, summaryText);
     section.appendChild(summary);
 
+    // NOTA METODOLÓGICA
+
     const note = document.createElement("p");
     note.className = "interpretation-note";
+
     note.textContent =
-      "Los indicadores se analizan por separado. La escala de ingresos no mide eficiencia, y una menor deuda relativa no garantiza por sí sola una mejor situación financiera. Esta lectura no constituye una puntuación global ni una recomendación de inversión.";
+      "Los resultados absolutos dependen también del tamaño de cada empresa. " +
+      "El efectivo dividido por deuda es una referencia parcial y no sustituye " +
+      "el análisis de liquidez, vencimientos y obligaciones a corto plazo. " +
+      "Una menor deuda relativa tampoco garantiza por sí sola una mejor situación financiera. " +
+      "Los indicadores se analizan individualmente: no existe una puntuación global " +
+      "ni una recomendación de inversión.";
 
     section.appendChild(note);
 
@@ -1132,7 +1245,7 @@
     return container;
   }
 
-  // FUENTES
+  // FUENTES SEC
 
   function renderSources(a, b) {
     const container = document.getElementById("sources");
@@ -1217,7 +1330,7 @@
       );
 
       document.getElementById("charts").replaceChildren(
-        renderComparisonChart(a, b)
+        renderComparisonChart(a.metrics, b.metrics)
       );
 
       renderSources(a, b);
@@ -1244,3 +1357,4 @@
 </script>
 </body>
 </html>
+  
