@@ -502,7 +502,7 @@
 
 <main class="container">
   <section class="hero">
-    <div class="eyebrow">EQUITYLENS · EL / 006</div>
+    <div class="eyebrow">EQUITYLENS · EL / 007</div>
     <h1>Compará empresas.</h1>
     <p class="subtitle">
       Dos compañías. Una lectura fundamental.
@@ -743,7 +743,7 @@
     document.getElementById("heading-b").textContent = selected.b.ticker;
   }
 
-  // ANÁLISIS FUNDAMENTAL EL / 006
+  // ANÁLISIS FUNDAMENTAL EL / 007
 
   function renderInterpretation(companyA, companyB) {
     const a = companyA.metrics || {};
@@ -841,166 +841,109 @@
         result.classList.add("insight-neutral");
         result.textContent = "Datos insuficientes";
 
+        
         detail.textContent =
           "No hay datos comparables para ambas compañías en este indicador.";
 
+        card.append(metricLabel, result, detail);
+        grid.appendChild(card);
+        return;
+      }
+
+      group.total++;
+
+      const difference = Math.abs(Number(valueA) - Number(valueB));
+      const tolerance = Math.max(
+        Math.abs(Number(valueA)),
+        Math.abs(Number(valueB)),
+        1
+      ) * 0.001;
+
+      if (difference <= tolerance) {
+        group.ties++;
+        result.textContent = "Resultado similar";
+        result.classList.add("insight-neutral");
+        detail.textContent =
+          explanation + " " +
+          formatter(valueA) + " frente a " + formatter(valueB) + ".";
       } else {
-        const x = Number(valueA);
-        const y = Number(valueB);
+        const aWins = direction === "higher"
+          ? Number(valueA) > Number(valueB)
+          : Number(valueA) < Number(valueB);
 
-        group.total++;
-
-        if (x === y) {
-          group.ties++;
-
-          result.classList.add("insight-neutral");
-          result.textContent = "Valores iguales";
-
+        if (aWins) {
+          group.a++;
+          result.textContent = winnerLabels.a || nameA;
         } else {
-          const aLeads = direction === "lower"
-            ? x < y
-            : x > y;
-
-          if (aLeads) {
-            group.a++;
-            result.textContent =
-              nameA + " · " + (winnerLabels.a || "Valor favorable");
-          } else {
-            group.b++;
-            result.textContent =
-              nameB + " · " + (winnerLabels.b || "Valor favorable");
-          }
+          group.b++;
+          result.textContent = winnerLabels.b || nameB;
         }
 
         detail.textContent =
           explanation + " " +
-          nameA + ": " + formatter(x) +
-          " · " + nameB + ": " + formatter(y);
+          nameA + ": " + formatter(valueA) +
+          ". " + nameB + ": " + formatter(valueB) + ".";
       }
 
       card.append(metricLabel, result, detail);
       grid.appendChild(card);
     }
 
-    // 1. CRECIMIENTO
+    const growth = makeCategory("Crecimiento", "EXPANSIÓN");
 
-    const growthGrid = makeCategory(
-      "Crecimiento",
-      "EXPANSIÓN"
+    addInsight(
+      growth, "Crecimiento de ingresos",
+      a.revenueGrowth, b.revenueGrowth,
+      "higher", percent,
+      "La compañía con mayor crecimiento registró una expansión superior de sus ingresos.",
+      "growth"
+    );
+
+    const profitability = makeCategory("Rentabilidad", "MÁRGENES");
+
+    addInsight(
+      profitability, "Margen operativo",
+      a.operatingMargin, b.operatingMargin,
+      "higher", percent,
+      "Un margen operativo mayor indica que queda una proporción superior de ingresos después de los gastos operativos.",
+      "profitability"
     );
 
     addInsight(
-      growthGrid,
-      "Crecimiento de ingresos",
-      a.revenueGrowth,
-      b.revenueGrowth,
-      "higher",
-      percent,
-      "Mide cuánto aumentaron o disminuyeron los ingresos respecto del ejercicio anterior.",
-      "growth",
-      {
-        a: "Mayor crecimiento",
-        b: "Mayor crecimiento"
-      }
+      profitability, "Margen neto",
+      a.netMargin, b.netMargin,
+      "higher", percent,
+      "Un margen neto mayor refleja una proporción superior de beneficio final sobre los ingresos.",
+      "profitability"
     );
 
-    // 2. RENTABILIDAD
+    const results = makeCategory("Resultados", "BENEFICIOS");
 
-    const profitabilityGrid = makeCategory(
-      "Rentabilidad",
-      "MÁRGENES"
+    addInsight(
+      results, "Resultado operativo",
+      a.operatingIncome, b.operatingIncome,
+      "higher", money,
+      "Compara el beneficio generado por las operaciones antes de intereses e impuestos.",
+      "results"
     );
 
     addInsight(
-      profitabilityGrid,
-      "Margen operativo",
-      a.operatingMargin,
-      b.operatingMargin,
-      "higher",
-      percent,
-      "Indica qué proporción de los ingresos queda como resultado operativo.",
-      "profitability",
-      {
-        a: "Mayor margen operativo",
-        b: "Mayor margen operativo"
-      }
+      results, "Resultado neto",
+      a.netIncome, b.netIncome,
+      "higher", money,
+      "Compara el beneficio final declarado por cada compañía.",
+      "results"
     );
+
+    const structure = makeCategory("Estructura financiera", "SOLIDEZ");
 
     addInsight(
-      profitabilityGrid,
-      "Margen neto",
-      a.netMargin,
-      b.netMargin,
-      "higher",
-      percent,
-      "Indica qué proporción de los ingresos termina convirtiéndose en beneficio neto.",
-      "profitability",
-      {
-        a: "Mayor margen neto",
-        b: "Mayor margen neto"
-      }
+      structure, "Deuda sobre activos",
+      a.debtToAssets, b.debtToAssets,
+      "lower", percent,
+      "Una proporción menor indica que la deuda representa una parte más baja de los activos.",
+      "structure"
     );
-
-    // 3. RESULTADOS ABSOLUTOS
-
-    const resultsGrid = makeCategory(
-      "Resultados",
-      "BENEFICIOS"
-    );
-
-    addInsight(
-      resultsGrid,
-      "Resultado operativo",
-      a.operatingIncome,
-      b.operatingIncome,
-      "higher",
-      money,
-      "Compara el importe del resultado generado por las operaciones. También depende de la escala del negocio.",
-      "results",
-      {
-        a: "Mayor resultado operativo",
-        b: "Mayor resultado operativo"
-      }
-    );
-
-    addInsight(
-      resultsGrid,
-      "Resultado neto",
-      a.netIncome,
-      b.netIncome,
-      "higher",
-      money,
-      "Compara el beneficio final en términos absolutos. No equivale a tener un margen más alto.",
-      "results",
-      {
-        a: "Mayor beneficio neto",
-        b: "Mayor beneficio neto"
-      }
-    );
-
-    // 4. ESTRUCTURA FINANCIERA
-
-    const structureGrid = makeCategory(
-      "Estructura financiera",
-      "DEUDA Y COBERTURA"
-    );
-
-    addInsight(
-      structureGrid,
-      "Deuda / activos",
-      a.debtToAssets,
-      b.debtToAssets,
-      "lower",
-      percent,
-      "Mide qué proporción de los activos está representada por deuda. Un ratio menor indica menor deuda relativa.",
-      "structure",
-      {
-        a: "Menor deuda relativa",
-        b: "Menor deuda relativa"
-      }
-    );
-
-    // Cobertura aproximada de deuda mediante efectivo.
 
     const cashCoverageA =
       a.cash != null && a.debt != null && Number(a.debt) > 0
@@ -1012,107 +955,115 @@
         ? Number(b.cash) / Number(b.debt)
         : null;
 
-    const multiple = value => {
-      if (value == null || !Number.isFinite(Number(value))) {
-        return "Sin dato";
-      }
-
-      return Number(value).toLocaleString("es-AR", {
+    addInsight(
+      structure, "Cobertura de deuda con efectivo",
+      cashCoverageA, cashCoverageB,
+      "higher",
+      value => Number(value).toLocaleString("es-AR", {
         maximumFractionDigits: 2
-      }) + "x";
-    };
+      }) + "x",
+      "Compara el efectivo disponible con la deuda declarada. No representa una medida completa de liquidez.",
+      "structure"
+    );
+
+    const scale = makeCategory("Escala", "DIMENSIÓN");
 
     addInsight(
-      structureGrid,
-      "Efectivo / deuda",
-      cashCoverageA,
-      cashCoverageB,
-      "higher",
-      multiple,
-      "Compara el efectivo disponible con la deuda reportada. Un valor mayor indica más cobertura de esa deuda mediante efectivo.",
-      "structure",
-      {
-        a: "Mayor cobertura",
-        b: "Mayor cobertura"
-      }
+      scale, "Ingresos totales",
+      a.revenue, b.revenue,
+      "higher", money,
+      "Compara el volumen de ingresos y permite observar la diferencia de escala entre ambas compañías.",
+      "scale"
     );
 
-    // 5. ESCALA DEL NEGOCIO
+    function groupSummary(key, label) {
+      const group = counts[key];
+      const parts = [];
 
-    const scaleGrid = makeCategory(
-      "Escala del negocio",
-      "DIMENSIÓN"
-    );
+      if (group.a) parts.push(nameA + ": " + group.a);
+      if (group.b) parts.push(nameB + ": " + group.b);
+      if (group.ties) parts.push("Similares: " + group.ties);
+      if (group.missing) parts.push("Sin datos: " + group.missing);
 
-    addInsight(
-      scaleGrid,
-      "Ingresos",
-      a.revenue,
-      b.revenue,
-      "higher",
-      money,
-      "Compara el volumen de ingresos. Una cifra mayor representa más escala, no necesariamente mayor eficiencia.",
-      "scale",
-      {
-        a: "Mayor escala de ingresos",
-        b: "Mayor escala de ingresos"
-      }
-    );
-
-    // RESUMEN POR DIMENSIÓN
+      return label + ": " + (
+        parts.length ? parts.join(" · ") : "Sin métricas comparables"
+      );
+    }
 
     const summary = document.createElement("div");
     summary.className = "interpretation-summary";
 
     const summaryTitle = document.createElement("strong");
-    summaryTitle.textContent = "Resumen por dimensión";
+    summaryTitle.textContent = "Resumen de la comparación";
 
     const summaryText = document.createElement("p");
-
-    const descriptions = [
-      ["Crecimiento", counts.growth],
-      ["Rentabilidad", counts.profitability],
-      ["Resultados", counts.results],
-      ["Estructura financiera", counts.structure],
-      ["Escala", counts.scale]
-    ];
-
-    const lines = descriptions.map(([label, group]) => {
-      return label + ": " +
-        nameA + " (" + group.a + ") · " +
-        nameB + " (" + group.b + ") · " +
-        group.ties + " empate(s) · " +
-        group.total + " indicador(es) comparables.";
-    });
-
-    summaryText.textContent = lines.join(" ");
+    summaryText.textContent = [
+      groupSummary("growth", "Crecimiento"),
+      groupSummary("profitability", "Rentabilidad"),
+      groupSummary("results", "Resultados"),
+      groupSummary("structure", "Estructura financiera"),
+      groupSummary("scale", "Escala")
+    ].join(". ") + ".";
 
     summary.append(summaryTitle, summaryText);
     section.appendChild(summary);
 
-    // NOTA METODOLÓGICA
-
-    const note = document.createElement("p");
+    const note = document.createElement("div");
     note.className = "interpretation-note";
-
     note.textContent =
-      "Los resultados absolutos dependen también del tamaño de cada empresa. " +
-      "El efectivo dividido por deuda es una referencia parcial y no sustituye " +
-      "el análisis de liquidez, vencimientos y obligaciones a corto plazo. " +
-      "Una menor deuda relativa tampoco garantiza por sí sola una mejor situación financiera. " +
-      "Los indicadores se analizan individualmente: no existe una puntuación global " +
-      "ni una recomendación de inversión.";
+      "La comparación utiliza únicamente métricas disponibles para ambas compañías. " +
+      "Los indicadores tienen distinta importancia según el sector y el modelo de negocio. " +
+      "Un resultado favorable en una métrica no implica una superioridad general.";
 
     section.appendChild(note);
 
-    return section;
+    const target = document.getElementById("interpretation");
+    target.replaceChildren(section);
   }
 
-  // GRÁFICO COMPARATIVO DE INGRESOS
-
-  function renderComparisonChart(a, b) {
+  function renderComparisonChart(companyA, companyB) {
     const container = document.createElement("div");
-    container.className = "panel";
+
+    const historyA = Array.isArray(companyA.revenueHistory)
+      ? companyA.revenueHistory
+      : [];
+
+    const historyB = Array.isArray(companyB.revenueHistory)
+      ? companyB.revenueHistory
+      : [];
+
+    const validHistory = history => history
+      .filter(item =>
+        item &&
+        item.year != null &&
+        Number.isFinite(Number(item.value)) &&
+        Number(item.value) >= 0
+      );
+
+    const cleanA = validHistory(historyA);
+    const cleanB = validHistory(historyB);
+
+    const mapA = new Map(
+      cleanA.map(item => [String(item.year), Number(item.value)])
+    );
+
+    const mapB = new Map(
+      cleanB.map(item => [String(item.year), Number(item.value)])
+    );
+
+    const years = [...new Set([
+      ...mapA.keys(),
+      ...mapB.keys()
+    ])].sort((x, y) => Number(x) - Number(y));
+
+    if (!years.length) {
+      const empty = document.createElement("div");
+      empty.className = "chart-empty";
+      empty.textContent =
+        "No hay historial de ingresos disponible para comparar.";
+      container.appendChild(empty);
+      return container;
+    }
 
     const legend = document.createElement("div");
     legend.className = "chart-legend";
@@ -1142,47 +1093,16 @@
     legend.append(legendA, legendB);
     container.appendChild(legend);
 
-    const historyA = Array.isArray(a.revenueHistory)
-      ? a.revenueHistory
-      : [];
-
-    const historyB = Array.isArray(b.revenueHistory)
-      ? b.revenueHistory
-      : [];
-
-    const valuesA = new Map(
-      historyA.map(item => [String(item.year), item.value])
+    const maxValue = Math.max(
+      0,
+      ...mapA.values(),
+      ...mapB.values()
     );
-
-    const valuesB = new Map(
-      historyB.map(item => [String(item.year), item.value])
-    );
-
-    const years = [...new Set([
-      ...historyA.map(item => String(item.year)),
-      ...historyB.map(item => String(item.year))
-    ])].sort((x, y) => Number(x) - Number(y));
-
-    if (years.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "chart-empty";
-      empty.textContent =
-        "No hay historial de ingresos disponible para comparar.";
-
-      container.appendChild(empty);
-      return container;
-    }
-
-    const allValues = [
-      ...historyA.map(item => item.value),
-      ...historyB.map(item => item.value)
-    ].filter(value =>
-      Number.isFinite(value) && value >= 0
-    );
-
-    const maxRevenue = Math.max(...allValues, 1);
 
     years.forEach(year => {
+      const valueA = mapA.get(year);
+      const valueB = mapB.get(year);
+
       const yearBlock = document.createElement("div");
       yearBlock.className = "chart-year";
 
@@ -1192,51 +1112,40 @@
 
       yearBlock.appendChild(yearTitle);
 
-      [
-        {
-          ticker: selected.a.ticker,
-          value: valuesA.get(year),
-          className: "bar-a"
-        },
-        {
-          ticker: selected.b.ticker,
-          value: valuesB.get(year),
-          className: "bar-b"
-        }
-      ].forEach(series => {
+      function addSeries(label, value, className) {
+        if (value == null) return;
+
         const row = document.createElement("div");
         row.className = "series-row";
 
-        const label = document.createElement("div");
-        label.className = "series-label";
-        label.textContent = series.ticker;
+        const seriesLabel = document.createElement("div");
+        seriesLabel.className = "series-label";
+        seriesLabel.textContent = label;
 
         const track = document.createElement("div");
         track.className = "bar-track";
 
         const bar = document.createElement("div");
-        bar.className = "bar " + series.className;
+        bar.className = "bar " + className;
 
-        const hasValue =
-          typeof series.value === "number" &&
-          Number.isFinite(series.value) &&
-          series.value >= 0;
+        const width = maxValue > 0
+          ? Math.max(0, (value / maxValue) * 100)
+          : 0;
 
-        bar.style.width = hasValue
-          ? (series.value / maxRevenue * 100) + "%"
-          : "0%";
+        bar.style.width = width + "%";
 
         track.appendChild(bar);
 
-        const value = document.createElement("div");
-        value.className = "series-value";
-        value.textContent = hasValue
-          ? money(series.value)
-          : "Sin dato";
+        const seriesValue = document.createElement("div");
+        seriesValue.className = "series-value";
+        seriesValue.textContent = money(value);
 
-        row.append(label, track, value);
+        row.append(seriesLabel, track, seriesValue);
         yearBlock.appendChild(row);
-      });
+      }
+
+      addSeries(selected.a.ticker, valueA, "bar-a");
+      addSeries(selected.b.ticker, valueB, "bar-b");
 
       container.appendChild(yearBlock);
     });
@@ -1244,78 +1153,37 @@
     return container;
   }
 
-  // FUENTES SEC
-
-  function renderSources(a, b) {
-    const container = document.getElementById("sources");
-    container.replaceChildren();
-
-    [
-      [
-        "Presentaciones SEC · " + selected.a.ticker,
-        a.sources?.filings
-      ],
-      [
-        "Datos estructurados · " + selected.a.ticker,
-        a.sources?.companyFacts
-      ],
-      [
-        "Presentaciones SEC · " + selected.b.ticker,
-        b.sources?.filings
-      ],
-      [
-        "Datos estructurados · " + selected.b.ticker,
-        b.sources?.companyFacts
-      ]
-    ].forEach(([label, url]) => {
-      if (!url) return;
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = label + " ↗";
-
-      container.appendChild(link);
-    });
-  }
-
-  // COMPARACIÓN PRINCIPAL
-
   async function compareCompanies() {
     if (!selected.a || !selected.b) return;
 
-    if (selected.a.cik === selected.b.cik) {
-      document.getElementById("status").textContent =
-        "Elegí dos empresas diferentes.";
-      return;
-    }
-
     const button = document.getElementById("compare-button");
     const status = document.getElementById("status");
+    const report = document.getElementById("report");
 
     button.disabled = true;
-    button.textContent = "Comparando...";
-
-    status.textContent =
-      "Consultando información pública de ambas empresas...";
+    status.textContent = "Generando comparación...";
+    report.style.display = "none";
 
     try {
-      const response = await fetch(
-        "/api/compare?a=" + selected.a.cik +
-        "&b=" + selected.b.cik
-      );
+      const url =
+        "/api/compare?a=" +
+        encodeURIComponent(selected.a.cik) +
+        "&b=" +
+        encodeURIComponent(selected.b.cik);
 
+      const response = await fetch(url);
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "No se pudo realizar la comparación."
-        );
+        throw new Error(data.error || "No se pudo generar la comparación.");
       }
 
-      const a = data.comparison.companyA;
-      const b = data.comparison.companyB;
+      const a = data.a;
+      const b = data.b;
+
+      if (!a || !b || !a.metrics || !b.metrics) {
+        throw new Error("La respuesta de la API está incompleta.");
+      }
 
       document.getElementById("company-cards").replaceChildren(
         renderCompany(a, "a"),
@@ -1323,37 +1191,41 @@
       );
 
       renderMetrics(a.metrics, b.metrics);
-
-      document.getElementById("interpretation").replaceChildren(
-        renderInterpretation(a, b)
-      );
+      renderInterpretation(a, b);
 
       document.getElementById("charts").replaceChildren(
-        renderComparisonChart(a.metrics, b.metrics)
+        renderComparisonChart(a, b)
       );
 
-      renderSources(a, b);
+      const sources = document.getElementById("sources");
+      sources.replaceChildren();
 
-      document.getElementById("report").style.display = "block";
+      const links = [
+        ["Perfil SEC A", a.sources?.company],
+        ["Datos SEC A", a.sources?.facts],
+        ["Perfil SEC B", b.sources?.company],
+        ["Datos SEC B", b.sources?.facts]
+      ];
 
-      status.textContent =
-        "Comparación generada correctamente.";
+      links.forEach(([label, url]) => {
+        if (!url) return;
 
-      document.getElementById("report").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label + " ↗";
+
+        sources.appendChild(link);
       });
 
-    } catch (error) {
-      status.textContent = error.message;
+      report.style.display = "block";
+      status.textContent = "Comparación generada correctamente.";
 
+    } catch (error) {
+      status.textContent = error.message || "Ocurrió un error inesperado.";
     } finally {
-      button.disabled = false;
-      button.textContent = "Comparar empresas ↗";
       updateButton();
     }
   }
-</script>
-</body>
-</html>
   
