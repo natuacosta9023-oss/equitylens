@@ -1178,8 +1178,8 @@
         throw new Error(data.error || "No se pudo generar la comparación.");
       }
 
-      const a = data.a;
-      const b = data.b;
+      const a = data.comparison?.companyA;
+      const b = data.comparison?.companyB;
 
       if (!a || !b || !a.metrics || !b.metrics) {
         throw new Error("La respuesta de la API está incompleta.");
