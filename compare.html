@@ -1202,12 +1202,14 @@
       const sources = document.getElementById("sources");
       sources.replaceChildren();
 
+      
       const links = [
-        ["Perfil SEC A", a.sources?.company],
-        ["Datos SEC A", a.sources?.facts],
-        ["Perfil SEC B", b.sources?.company],
-        ["Datos SEC B", b.sources?.facts]
+      ["Presentación SEC A", a.sources?.filings],
+      ["Datos estructurados SEC A", a.sources?.companyFacts],
+      ["Presentación SEC B", b.sources?.filings],
+      ["Datos estructurados SEC B", b.sources?.companyFacts]
       ];
+  
 
       links.forEach(([label, url]) => {
         if (!url) return;
