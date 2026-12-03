@@ -315,7 +315,7 @@ methodology:
 }
 
 export async function companyReport(cik) {
-const url = ${FACTS_URL}${String(cik).padStart(10, "0")}.json;
+const url = `${FACTS_URL}${String(cik).padStart(10, "0")}.json`;
 const facts = await secJson(url, 3600);
 
 return buildReport(facts, cik);
