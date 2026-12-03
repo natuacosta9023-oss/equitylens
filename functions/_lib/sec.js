@@ -12,7 +12,7 @@ cf: { cacheTtl: ttl, cacheEverything: true },
 });
 
 if (!response.ok) {
-const error = new Error(SEC HTTP ${response.status});
+const error = new Error(`SEC HTTP ${response.status}`);
 error.status = response.status;
 throw error;
 }
