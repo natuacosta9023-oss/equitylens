@@ -358,7 +358,7 @@
     if (node.matches("script,style,select,option,textarea,input")) return;
 
     for (const child of node.childNodes) translateNode(child);
-    if (node.hasAttribute("placeholder")) {
+    
           if (node.hasAttribute("placeholder")) {
       if (!originals.has(node)) {
         originals.set(node, node.getAttribute("placeholder"));
