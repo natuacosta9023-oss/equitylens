@@ -355,7 +355,7 @@
     }
 
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches("script,style,select,option,textarea,input")) return;
+    if (node.matches("script,style,select,option,textarea")) return;
 
     for (const child of node.childNodes) translateNode(child);
     
