@@ -1,1 +1,535 @@
 
+(() => {
+  const translations = {
+    en: {
+      "Comparar empresas ↗": "Compare companies ↗",
+      "Datos": "Data",
+      "Metodología": "Methodology",
+      "INVESTIGACIÓN FUNDAMENTAL": "FUNDAMENTAL RESEARCH",
+      "Entendé la empresa detrás del ticker.": "Understand the company behind the ticker.",
+      "Métricas fundamentales, datos públicos y cálculos transparentes para investigar compañías con más claridad.": "Fundamental metrics, public data and transparent calculations to research companies with greater clarity.",
+      "Buscá una empresa o ticker": "Search for a company or ticker",
+      "Analizar empresa": "Analyze company",
+      "Primera versión: compañías estadounidenses que presentan información ante la SEC.": "First version: US companies that file information with the SEC.",
+      "DATOS FUNDAMENTALES": "FUNDAMENTAL DATA",
+      "FUENTE PÚBLICA": "PUBLIC SOURCE",
+      "Consultando presentaciones públicas de la SEC…": "Checking public SEC filings…",
+      "INFORME FUNDAMENTAL": "FUNDAMENTAL REPORT",
+      "EVOLUCIÓN": "TREND",
+      "Ingresos por ejercicio": "Revenue by fiscal year",
+      "USD": "USD",
+      "LECTURA DE MÉTRICAS": "UNDERSTANDING THE METRICS",
+      "Qué mirar primero": "What to look at first",
+      "Crecimiento.": "Growth.",
+      "Compará la evolución de ingresos con la rentabilidad. Crecer no siempre significa mejorar el negocio.": "Compare revenue growth with profitability. Growth does not always mean the business is improving.",
+      "Márgenes.": "Margins.",
+      "Indican qué parte de los ingresos queda después de ciertos costos y gastos.": "They show how much revenue remains after certain costs and expenses.",
+      "Balance.": "Balance sheet.",
+      "Activos, pasivos, efectivo y deuda ayudan a evaluar la estructura financiera.": "Assets, liabilities, cash and debt help assess financial structure.",
+      "UNA LECTURA MÁS CLARA": "A CLEARER PICTURE",
+      "Los números importan. También importa de dónde salen.": "Numbers matter. So does where they come from.",
+      "Datos reportados": "Reported data",
+      "Partimos de documentos financieros públicos presentados por las propias compañías ante el regulador.": "We use public financial documents filed by companies with the regulator.",
+      "Cálculos visibles": "Transparent calculations",
+      "Los márgenes y variaciones se calculan desde cifras identificables. No se presentan como datos oficiales de la SEC.": "Margins and changes are calculated from identifiable figures. They are not presented as official SEC data.",
+      "Sin datos inventados": "No invented data",
+      "Si una métrica no está disponible o no puede calcularse con confianza, se muestra como no disponible.": "If a metric is unavailable or cannot be calculated reliably, it is shown as unavailable.",
+      "METODOLOGÍA Y COBERTURA": "METHODOLOGY AND COVERAGE",
+      "Primero evidencia. Después interpretación.": "Evidence first. Interpretation second.",
+      "La primera versión cubre compañías estadounidenses que presentan información ante la SEC. EquityLens consulta los datos estructurados de la SEC y utiliza principalmente los últimos formularios anuales 10-K.": "The first version covers US companies that file with the SEC. EquityLens retrieves structured SEC data and primarily uses the latest annual 10-K filings.",
+      "Esta versión todavía no incluye cotizaciones en tiempo real, múltiplos de mercado, estimaciones de analistas ni recomendaciones de compra o venta. Algunos emisores que reportan bajo IFRS pueden mostrar información incompleta.": "This version does not yet include real-time quotes, market multiples, analyst estimates or buy/sell recommendations. Some issuers reporting under IFRS may have incomplete information.",
+      "Explorar EDGAR ↗": "Explore EDGAR ↗",
+      "Información financiera para investigar, no una recomendación de inversión.": "Financial information for research, not an investment recommendation.",
+      "Sin dato": "No data",
+      "Período no disponible": "Period unavailable",
+      "Buscando…": "Searching…",
+      "No encontramos coincidencias. Probá con el ticker o el nombre legal de la empresa.": "No matches found. Try the ticker or the company's legal name.",
+      "RESULTADOS · ELEGÍ UNA EMPRESA": "RESULTS · SELECT A COMPANY",
+      "No pudimos buscar esa empresa.": "We couldn't search for that company.",
+      "Error de conexión. Probá de nuevo.": "Connection error. Please try again.",
+      "No pudimos cargar el informe.": "We couldn't load the report.",
+      "Último ejercicio anual disponible": "Latest available fiscal year",
+      "Variación interanual": "Year-over-year change",
+      "Cifras reportadas": "Reported figures",
+      "Resultado operativo / ingresos": "Operating income / revenue",
+      "Resultado neto / ingresos": "Net income / revenue",
+      "Balance reportado": "Reported balance sheet",
+      "Largo y corto plazo, si está disponible": "Long- and short-term, when available",
+      "Calculado: activos menos patrimonio neto": "Calculated: assets minus shareholders' equity",
+      "Balance reportado por la empresa": "Company-reported balance sheet",
+      "No disponible para este período": "Unavailable for this period",
+      "No hay una serie anual comparable disponible para este indicador.": "No comparable annual series is available for this metric.",
+      "Evolución anual de ingresos reportados": "Annual trend in reported revenue",
+      "Deuda reportada sobre activos": "Reported debt divided by assets",
+      "Corte del período:": "Period ending:",
+      "Algunos conceptos pueden no estar disponibles para todas las compañías.": "Some items may not be available for every company.",
+      "Ver presentaciones SEC ↗": "View SEC filings ↗",
+      "Ver datos estructurados ↗": "View structured data ↗",
+      "Ingresos": "Revenue",
+      "Crecimiento de ingresos": "Revenue growth",
+      "Resultado operativo": "Operating income",
+      "Margen operativo": "Operating margin",
+      "Resultado neto": "Net income",
+      "Margen neto": "Net margin",
+      "Activos": "Assets",
+      "Pasivos": "Liabilities",
+      "Efectivo": "Cash",
+      "Deuda": "Debt",
+      "Deuda / activos": "Debt / assets",
+      "Cierre fiscal:": "Fiscal year-end:",
+      "Comparación generada correctamente.": "Comparison generated successfully.",
+      "Generando comparación...": "Generating comparison...",
+      "No encontramos empresas.": "No companies found.",
+      "Seleccionar empresa": "Select company",
+      "Escribí el nombre o ticker de una empresa.": "Enter a company name or ticker.",
+      "Buscando...": "Searching...",
+      "Error de búsqueda.": "Search error.",
+      "ANÁLISIS AUTOMÁTICO": "AUTOMATED ANALYSIS",
+      "Lectura fundamental": "Fundamental overview",
+      "Crecimiento": "Growth",
+      "EXPANSIÓN": "EXPANSION",
+      "Rentabilidad": "Profitability",
+      "MÁRGENES": "MARGINS",
+      "Resultados": "Results",
+      "BENEFICIOS": "EARNINGS",
+      "Estructura financiera": "Financial structure",
+      "SOLIDEZ": "STRENGTH",
+      "Escala": "Scale",
+      "DIMENSIÓN": "SIZE",
+      "Datos insuficientes": "Insufficient data",
+      "Resultado similar": "Similar result",
+      "Resumen de la comparación": "Comparison summary",
+      "Sin métricas comparables": "No comparable metrics",
+      "La comparación utiliza únicamente métricas disponibles para ambas compañías.": "The comparison only uses metrics available for both companies.",
+      "Los indicadores tienen distinta importancia según el sector y el modelo de negocio.": "Metrics have different levels of importance depending on the sector and business model.",
+      "Un resultado favorable en una métrica no implica una superioridad general.": "A favorable result in one metric does not imply overall superiority.",
+      "No hay datos comparables para ambas compañías en este indicador.": "There is no comparable data for both companies for this metric.",
+      "No hay historial de ingresos disponible para comparar.": "No revenue history is available for comparison.",
+      "Ingresos: comparación directa": "Revenue: direct comparison",
+      "Cada ejercicio utiliza la misma escala para ambas compañías.": "Each fiscal year uses the same scale for both companies.",
+      "Los valores se muestran en dólares estadounidenses.": "Values are shown in US dollars.",
+      "Metodología": "Methodology",
+      "Los datos proceden de información estructurada de la SEC.": "Data comes from structured SEC information.",
+      "Se utilizan cifras anuales de formularios 10-K.": "Annual figures from 10-K filings are used.",
+      "Los márgenes y ratios son cálculos propios.": "Margins and ratios are calculated by EquityLens.",
+      "Los períodos fiscales pueden diferir entre compañías.": "Fiscal periods may differ between companies.",
+      "Los pasivos calculados se identifican por separado.": "Calculated liabilities are identified separately.",
+      "Los datos faltantes no se estiman.": "Missing data is not estimated.",
+      "Presentación SEC A": "SEC filing A",
+      "Datos estructurados SEC A": "Structured SEC data A",
+      "Presentación SEC B": "SEC filing B",
+      "Datos estructurados SEC B": "Structured SEC data B",
+      "Compará crecimiento, rentabilidad y estructura financiera con datos públicos de la SEC.": "Compare growth, profitability and financial structure using public SEC data.",
+      "Información financiera para investigar.": "Financial information for research."
+    },
+
+    pt: {
+      "Comparar empresas ↗": "Comparar empresas ↗",
+      "Datos": "Dados",
+      "Metodología": "Metodologia",
+      "INVESTIGACIÓN FUNDAMENTAL": "ANÁLISE FUNDAMENTAL",
+      "Entendé la empresa detrás del ticker.": "Entenda a empresa por trás do ticker.",
+      "Métricas fundamentales, datos públicos y cálculos transparentes para investigar compañías con más claridad.": "Métricas fundamentais, dados públicos e cálculos transparentes para pesquisar empresas com mais clareza.",
+      "Buscá una empresa o ticker": "Pesquise uma empresa ou ticker",
+      "Analizar empresa": "Analisar empresa",
+      "Primera versión: compañías estadounidenses que presentan información ante la SEC.": "Primeira versão: empresas americanas que apresentam informações à SEC.",
+      "INFORME FUNDAMENTAL": "RELATÓRIO FUNDAMENTAL",
+      "EVOLUCIÓN": "EVOLUÇÃO",
+      "Ingresos por ejercicio": "Receita por exercício",
+      "LECTURA DE MÉTRICAS": "LEITURA DAS MÉTRICAS",
+      "Qué mirar primero": "O que observar primeiro",
+      "Crecimiento.": "Crescimento.",
+      "Compará la evolución de ingresos con la rentabilidad. Crecer no siempre significa mejorar el negocio.": "Compare a evolução da receita com a rentabilidade. Crescer nem sempre significa melhorar o negócio.",
+      "Márgenes.": "Margens.",
+      "Indican qué parte de los ingresos queda después de ciertos costos y gastos.": "Indicam quanto da receita resta após determinados custos e despesas.",
+      "Balance.": "Balanço patrimonial.",
+      "Activos, pasivos, efectivo y deuda ayudan a evaluar la estructura financiera.": "Ativos, passivos, caixa e dívida ajudam a avaliar a estrutura financeira.",
+      "UNA LECTURA MÁS CLARA": "UMA VISÃO MAIS CLARA",
+      "Los números importan. También importa de dónde salen.": "Os números importam. Também importa de onde vêm.",
+      "Datos reportados": "Dados reportados",
+      "Cálculos visibles": "Cálculos transparentes",
+      "Sin datos inventados": "Sem dados inventados",
+      "METODOLOGÍA Y COBERTURA": "METODOLOGIA E COBERTURA",
+      "Primero evidencia. Después interpretación.": "Primeiro evidências. Depois interpretação.",
+      "Explorar EDGAR ↗": "Explorar EDGAR ↗",
+      "Sin dato": "Sem dados",
+      "Período no disponible": "Período indisponível",
+      "Buscando…": "Pesquisando…",
+      "RESULTADOS · ELEGÍ UNA EMPRESA": "RESULTADOS · ESCOLHA UMA EMPRESA",
+      "Ingresos": "Receita",
+      "Crecimiento de ingresos": "Crescimento da receita",
+      "Resultado operativo": "Resultado operacional",
+      "Margen operativo": "Margem operacional",
+      "Resultado neto": "Lucro líquido",
+      "Margen neto": "Margem líquida",
+      "Activos": "Ativos",
+      "Pasivos": "Passivos",
+      "Efectivo": "Caixa",
+      "Deuda": "Dívida",
+      "Deuda / activos": "Dívida / ativos",
+      "Cierre fiscal:": "Encerramento fiscal:",
+      "ANÁLISIS AUTOMÁTICO": "ANÁLISE AUTOMÁTICA",
+      "Lectura fundamental": "Análise fundamental",
+      "Crecimiento": "Crescimento",
+      "EXPANSIÓN": "EXPANSÃO",
+      "Rentabilidad": "Rentabilidade",
+      "MÁRGENES": "MARGENS",
+      "Resultados": "Resultados",
+      "BENEFICIOS": "LUCROS",
+      "Estructura financiera": "Estrutura financeira",
+      "SOLIDEZ": "SOLIDEZ",
+      "Escala": "Escala",
+      "DIMENSIÓN": "DIMENSÃO",
+      "Datos insuficientes": "Dados insuficientes",
+      "Resultado similar": "Resultado semelhante",
+      "Resumen de la comparación": "Resumo da comparação",
+      "Metodología": "Metodologia",
+      "Los valores se muestran en dólares estadounidenses.": "Os valores são exibidos em dólares americanos."
+    },
+
+    fr: {
+      "Comparar empresas ↗": "Comparer les entreprises ↗",
+      "Datos": "Données",
+      "Metodología": "Méthodologie",
+      "INVESTIGACIÓN FUNDAMENTAL": "ANALYSE FONDAMENTALE",
+      "Entendé la empresa detrás del ticker.": "Comprenez l'entreprise derrière le ticker.",
+      "Métricas fundamentales, datos públicos y cálculos transparentes para investigar compañías con más claridad.": "Des indicateurs fondamentaux, des données publiques et des calculs transparents pour analyser les entreprises plus clairement.",
+      "Buscá una empresa o ticker": "Rechercher une entreprise ou un ticker",
+      "Analizar empresa": "Analyser l'entreprise",
+      "Primera versión: compañías estadounidenses que presentan información ante la SEC.": "Première version : entreprises américaines déclarant leurs informations à la SEC.",
+      "INFORME FUNDAMENTAL": "RAPPORT FONDAMENTAL",
+      "EVOLUCIÓN": "ÉVOLUTION",
+      "Ingresos por ejercicio": "Revenus par exercice",
+      "LECTURA DE MÉTRICAS": "COMPRENDRE LES INDICATEURS",
+      "Qué mirar primero": "Que regarder en premier",
+      "Crecimiento.": "Croissance.",
+      "Márgenes.": "Marges.",
+      "Balance.": "Bilan.",
+      "UNA LECTURA MÁS CLARA": "UNE VISION PLUS CLAIRE",
+      "Los números importan. También importa de dónde salen.": "Les chiffres comptent. Leur provenance aussi.",
+      "Datos reportados": "Données déclarées",
+      "Cálculos visibles": "Calculs transparents",
+      "Sin datos inventados": "Aucune donnée inventée",
+      "METODOLOGÍA Y COBERTURA": "MÉTHODOLOGIE ET COUVERTURE",
+      "Primero evidencia. Después interpretación.": "Les preuves d'abord. L'interprétation ensuite.",
+      "Explorar EDGAR ↗": "Explorer EDGAR ↗",
+      "Sin dato": "Aucune donnée",
+      "Período no disponible": "Période indisponible",
+      "Buscando…": "Recherche…",
+      "RESULTADOS · ELEGÍ UNA EMPRESA": "RÉSULTATS · CHOISIR UNE ENTREPRISE",
+      "Ingresos": "Chiffre d'affaires",
+      "Crecimiento de ingresos": "Croissance du chiffre d'affaires",
+      "Resultado operativo": "Résultat opérationnel",
+      "Margen operativo": "Marge opérationnelle",
+      "Resultado neto": "Résultat net",
+      "Margen neto": "Marge nette",
+      "Activos": "Actifs",
+      "Pasivos": "Passifs",
+      "Efectivo": "Trésorerie",
+      "Deuda": "Dette",
+      "Deuda / activos": "Dette / actifs",
+      "Cierre fiscal:": "Clôture de l'exercice :",
+      "ANÁLISIS AUTOMÁTICO": "ANALYSE AUTOMATIQUE",
+      "Lectura fundamental": "Analyse fondamentale",
+      "Crecimiento": "Croissance",
+      "EXPANSIÓN": "EXPANSION",
+      "Rentabilidad": "Rentabilité",
+      "MÁRGENES": "MARGES",
+      "Resultados": "Résultats",
+      "BENEFICIOS": "BÉNÉFICES",
+      "Estructura financiera": "Structure financière",
+      "SOLIDEZ": "SOLIDITÉ",
+      "Escala": "Échelle",
+      "DIMENSIÓN": "TAILLE",
+      "Datos insuficientes": "Données insuffisantes",
+      "Resultado similar": "Résultat similaire",
+      "Resumen de la comparación": "Résumé de la comparaison",
+      "Metodología": "Méthodologie",
+      "Los valores se muestran en dólares estadounidenses.": "Les valeurs sont affichées en dollars américains."
+    },
+
+    zh: {
+      "Comparar empresas ↗": "比较公司 ↗",
+      "Datos": "数据",
+      "Metodología": "方法",
+      "INVESTIGACIÓN FUNDAMENTAL": "基本面研究",
+      "Entendé la empresa detrás del ticker.": "了解股票代码背后的公司。",
+      "Métricas fundamentales, datos públicos y cálculos transparentes para investigar compañías con más claridad.": "通过基本面指标、公开数据和透明计算，更清晰地研究公司。",
+      "Buscá una empresa o ticker": "搜索公司或股票代码",
+      "Analizar empresa": "分析公司",
+      "Primera versión: compañías estadounidenses que presentan información ante la SEC.": "首个版本：向美国证券交易委员会提交文件的美国公司。",
+      "INFORME FUNDAMENTAL": "基本面报告",
+      "EVOLUCIÓN": "趋势",
+      "Ingresos por ejercicio": "年度收入",
+      "LECTURA DE MÉTRICAS": "指标解读",
+      "Qué mirar primero": "首先关注什么",
+      "Crecimiento.": "增长。",
+      "Márgenes.": "利润率。",
+      "Balance.": "资产负债表。",
+      "UNA LECTURA MÁS CLARA": "更清晰的视角",
+      "Los números importan. También importa de dónde salen.": "数字很重要，数据来源同样重要。",
+      "Datos reportados": "报告数据",
+      "Cálculos visibles": "透明计算",
+      "Sin datos inventados": "不编造数据",
+      "METODOLOGÍA Y COBERTURA": "方法与覆盖范围",
+      "Primero evidencia. Después interpretación.": "先看证据，再做解读。",
+      "Explorar EDGAR ↗": "浏览 EDGAR ↗",
+      "Sin dato": "暂无数据",
+      "Período no disponible": "期间不可用",
+      "Buscando…": "搜索中…",
+      "RESULTADOS · ELEGÍ UNA EMPRESA": "搜索结果 · 选择公司",
+      "Ingresos": "收入",
+      "Crecimiento de ingresos": "收入增长",
+      "Resultado operativo": "营业利润",
+      "Margen operativo": "营业利润率",
+      "Resultado neto": "净利润",
+      "Margen neto": "净利润率",
+      "Activos": "资产",
+      "Pasivos": "负债",
+      "Efectivo": "现金",
+      "Deuda": "债务",
+      "Deuda / activos": "债务 / 资产",
+      "Cierre fiscal:": "财年结束：",
+      "ANÁLISIS AUTOMÁTICO": "自动分析",
+      "Lectura fundamental": "基本面解读",
+      "Crecimiento": "增长",
+      "EXPANSIÓN": "扩张",
+      "Rentabilidad": "盈利能力",
+      "MÁRGENES": "利润率",
+      "Resultados": "业绩",
+      "BENEFICIOS": "利润",
+      "Estructura financiera": "财务结构",
+      "SOLIDEZ": "稳健性",
+      "Escala": "规模",
+      "DIMENSIÓN": "规模",
+      "Datos insuficientes": "数据不足",
+      "Resultado similar": "结果相近",
+      "Resumen de la comparación": "比较摘要",
+      "Metodología": "方法",
+      "Los valores se muestran en dólares estadounidenses.": "金额以美元显示。"
+    }
+  };
+
+  const locale = {
+    en: "en-US",
+    es: "es-AR",
+    pt: "pt-BR",
+    fr: "fr-FR",
+    zh: "zh-CN"
+  };
+
+  const languageNames = {
+    en: "English",
+    es: "Español",
+    pt: "Português",
+    fr: "Français",
+    zh: "简体中文"
+  };
+
+  const storageKey = "equitylens-language";
+  let current = localStorage.getItem(storageKey) || "en";
+  if (!translations[current]) current = "en";
+
+  const originals = new WeakMap();
+
+  function translateText(value) {
+    const dictionary = translations[current] || {};
+    if (current === "es") return value;
+    if (dictionary[value]) return dictionary[value];
+
+    for (const [source, translated] of Object.entries(dictionary)) {
+      if (value.startsWith(source)) {
+        return translated + value.slice(source.length);
+      }
+    }
+    return value;
+  }
+
+  function translateNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (!originals.has(node)) originals.set(node, node.nodeValue);
+      const original = originals.get(node);
+      const translated = translateText(original);
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+      return;
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.matches("script,style,select,option,textarea,input")) return;
+
+    for (const child of node.childNodes) translateNode(child);
+    if (node.hasAttribute("placeholder")) {
+          if (node.hasAttribute("placeholder")) {
+      if (!originals.has(node)) {
+        originals.set(node, node.getAttribute("placeholder"));
+      }
+
+      const original = originals.get(node);
+      const translated = translateText(original);
+
+      if (node.getAttribute("placeholder") !== translated) {
+        node.setAttribute("placeholder", translated);
+      }
+    }
+
+    if (node.hasAttribute("aria-label")) {
+      const key = `aria-label:${node.tagName}`;
+      let attrs = node.__equityLensOriginalAttrs;
+
+      if (!attrs) {
+        attrs = {};
+        Object.defineProperty(node, "__equityLensOriginalAttrs", {
+          value: attrs,
+          configurable: true
+        });
+      }
+
+      if (!(key in attrs)) {
+        attrs[key] = node.getAttribute("aria-label");
+      }
+
+      const translated = translateText(attrs[key]);
+
+      if (node.getAttribute("aria-label") !== translated) {
+        node.setAttribute("aria-label", translated);
+      }
+    }
+  }
+
+  function addSelector() {
+    if (document.getElementById("equitylens-language")) return;
+
+    const nav = document.querySelector(".site-nav nav, .nav, nav");
+    if (!nav) return;
+
+    const select = document.createElement("select");
+    select.id = "equitylens-language";
+    select.setAttribute("aria-label", "Language");
+    select.style.cssText = [
+      "background:#20383c",
+      "color:#e9efec",
+      "border:1px solid rgba(220,235,229,.25)",
+      "border-radius:8px",
+      "padding:8px",
+      "font:inherit",
+      "font-size:13px",
+      "max-width:125px",
+      "cursor:pointer"
+    ].join(";");
+
+    for (const [code, name] of Object.entries(languageNames)) {
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = name;
+      select.appendChild(option);
+    }
+
+    select.value = current;
+
+    select.addEventListener("change", () => {
+      applyLanguage(select.value);
+    });
+
+    nav.appendChild(select);
+  }
+
+  function applyLanguage(language) {
+    current = translations[language] ? language : "en";
+
+    try {
+      localStorage.setItem(storageKey, current);
+    } catch (error) {
+      // La página sigue funcionando aunque el almacenamiento esté bloqueado.
+    }
+
+    document.documentElement.lang = current;
+
+    const titles = {
+      en: "EquityLens | Clear financial analysis",
+      es: "EquityLens | Análisis financiero claro",
+      pt: "EquityLens | Análise financeira clara",
+      fr: "EquityLens | Analyse financière claire",
+      zh: "EquityLens | 清晰的财务分析"
+    };
+
+    const descriptions = {
+      en: "Fundamental metrics, public data and transparent calculations to research companies.",
+      es: "Métricas fundamentales, datos públicos y cálculos transparentes para investigar compañías.",
+      pt: "Métricas fundamentais, dados públicos e cálculos transparentes para analisar empresas.",
+      fr: "Indicateurs fondamentaux, données publiques et calculs transparents pour analyser les entreprises.",
+      zh: "基本面指标、公开数据和透明计算，帮助研究公司。"
+    };
+
+    document.title = titles[current];
+
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute("content", descriptions[current]);
+    }
+
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute("content", titles[current]);
+    }
+
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) {
+      ogDescription.setAttribute("content", descriptions[current]);
+    }
+
+    const selector = document.getElementById("equitylens-language");
+    if (selector) selector.value = current;
+
+    translateNode(document.body);
+
+    window.EquityLensI18n = {
+      language: current,
+      locale: locale[current],
+      translate: translateText,
+      setLanguage: applyLanguage
+    };
+
+    window.dispatchEvent(
+      new CustomEvent("equitylens:languagechange", {
+        detail: {
+          language: current,
+          locale: locale[current]
+        }
+      })
+    );
+  }
+
+  function init() {
+    addSelector();
+    applyLanguage(current);
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "characterData") {
+          translateNode(mutation.target);
+        }
+
+        for (const node of mutation.addedNodes || []) {
+          if (
+            node.nodeType === Node.TEXT_NODE ||
+            node.nodeType === Node.ELEMENT_NODE
+          ) {
+            translateNode(node);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
