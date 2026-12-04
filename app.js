@@ -192,7 +192,10 @@ async function loadReport(company) {
       throw new Error(data.error || "No pudimos cargar el informe.");
     }
 
-    renderReport(data, company);
+    lastReport = data;
+lastSelectedCompany = company;
+
+renderReport(lastReport, lastSelectedCompany);
 
     reportStatus.hidden = true;
     reportSection.hidden = false;
