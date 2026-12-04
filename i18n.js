@@ -570,6 +570,35 @@
       pt: "Receita: comparação direta",
       fr: "Chiffre d'affaires : comparaison directe",
       zh: "收入：直接比较"
+    },    "Dos compañías. Una lectura fundamental.": {
+      en: "Two companies. One fundamental view.",
+      pt: "Duas empresas. Uma análise fundamental.",
+      fr: "Deux entreprises. Une analyse fondamentale.",
+      zh: "两家公司，一份基本面分析。"
+    },
+    "Compará crecimiento, rentabilidad y estructura financiera": {
+      en: "Compare growth, profitability and financial structure",
+      pt: "Compare crescimento, rentabilidade e estrutura financeira",
+      fr: "Comparez la croissance, la rentabilité et la structure financière",
+      zh: "比较增长、盈利能力和财务结构"
+    },
+    "utilizando información pública presentada ante la SEC.": {
+      en: "using public information filed with the SEC.",
+      pt: "usando informações públicas apresentadas à SEC.",
+      fr: "à partir des informations publiques déposées auprès de la SEC.",
+      zh: "利用向 SEC 提交的公开信息。"
+    },
+    "EquityLens · Información financiera para investigar.": {
+      en: "EquityLens · Financial information for research.",
+      pt: "EquityLens · Informações financeiras para pesquisa.",
+      fr: "EquityLens · Informations financières pour la recherche.",
+      zh: "EquityLens · 用于研究的金融信息。"
+    },
+    "EquityLens ofrece información para investigar, no recomendaciones de inversión.": {
+      en: "EquityLens provides information for research, not investment recommendations.",
+      pt: "A EquityLens oferece informações para pesquisa, não recomendações de investimento.",
+      fr: "EquityLens fournit des informations à des fins de recherche, et non des recommandations d'investissement.",
+      zh: "EquityLens 提供研究信息，不提供投资建议。"
     },
     "Cierre fiscal:": {
       en: "Fiscal year-end:",
