@@ -769,11 +769,11 @@
       zh: "数据来自 SEC 结构化信息，采用 10-K 文件中的年度数据。利润率和比率由 EquityLens 计算。各公司的财年可能不同。计算得出的负债会单独标识。缺失数据不会进行估算。"
     },
     "Cada ejercicio utiliza la misma escala para ambas compañías.": {
-      en: "Each fiscal year uses the same scale for both companies. ",
-      pt: "Cada exercício utiliza a mesma escala para ambas as empresas. ",
-      fr: "Chaque exercice utilise la même échelle pour les deux entreprises. ",
-      zh: "每个财年对两家公司使用相同的刻度。"
-      },
+      en: "Each fiscal year uses the same scale for both companies.",
+pt: "Cada exercício utiliza a mesma escala para ambas as empresas.",
+fr: "Chaque exercice utilise la même échelle pour les deux entreprises.",
+zh: "每个财年对两家公司使用相同的刻度。"
+},
       
     "Cierre fiscal:": {
       en: "Fiscal year-end:",
