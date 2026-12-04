@@ -1,8 +1,10 @@
 
 (() => {
   const translations = {
+    es: {},
     en: {
       "Comparar empresas ↗": "Compare companies ↗",
+      
       "Datos": "Data",
       "Metodología": "Methodology",
       "INVESTIGACIÓN FUNDAMENTAL": "FUNDAMENTAL RESEARCH",
