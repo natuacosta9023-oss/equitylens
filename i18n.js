@@ -335,7 +335,65 @@
       "Los valores se muestran en dólares estadounidenses.": "金额以美元显示。"
     }
   };
+    Object.assign(translations.en, {
+    "Último ejercicio anual disponible": "Latest available fiscal year",
+    "Último ejercicio anual": "Latest fiscal year",
+    "Variación interanual": "Year-over-year change",
+    "Cifras reportadas": "Reported figures",
+    "Resultado operativo / ingresos": "Operating income / revenue",
+    "Resultado neto / ingresos": "Net income / revenue",
+    "Balance reportado": "Reported balance sheet",
+    "Largo y corto plazo, si está disponible": "Long- and short-term, when available",
+    "Calculado: activos menos patrimonio neto": "Calculated: assets minus shareholders' equity",
+    "Balance reportado por la empresa": "Company-reported balance sheet",
+    "No disponible para este período": "Unavailable for this period",
+    "Deuda reportada sobre activos": "Reported debt divided by assets"
+  });
 
+  Object.assign(translations.pt, {
+    "Último ejercicio anual disponible": "Último exercício anual disponível",
+    "Último ejercicio anual": "Último exercício anual",
+    "Variación interanual": "Variação anual",
+    "Cifras reportadas": "Valores reportados",
+    "Resultado operativo / ingresos": "Resultado operacional / receita",
+    "Resultado neto / ingresos": "Lucro líquido / receita",
+    "Balance reportado": "Balanço patrimonial reportado",
+    "Largo y corto plazo, si está disponible": "Curto e longo prazo, quando disponível",
+    "Calculado: activos menos patrimonio neto": "Calculado: ativos menos patrimônio líquido",
+    "Balance reportado por la empresa": "Balanço informado pela empresa",
+    "No disponible para este período": "Indisponível para este período",
+    "Deuda reportada sobre activos": "Dívida reportada sobre ativos"
+  });
+
+  Object.assign(translations.fr, {
+    "Último ejercicio anual disponible": "Dernier exercice annuel disponible",
+    "Último ejercicio anual": "Dernier exercice annuel",
+    "Variación interanual": "Variation annuelle",
+    "Cifras reportadas": "Chiffres déclarés",
+    "Resultado operativo / ingresos": "Résultat opérationnel / chiffre d'affaires",
+    "Resultado neto / ingresos": "Résultat net / chiffre d'affaires",
+    "Balance reportado": "Bilan publié",
+    "Largo y corto plazo, si está disponible": "À court et à long terme, si disponible",
+    "Calculado: activos menos patrimonio neto": "Calculé : actifs moins capitaux propres",
+    "Balance reportado por la empresa": "Bilan communiqué par l'entreprise",
+    "No disponible para este período": "Indisponible pour cette période",
+    "Deuda reportada sobre activos": "Dette déclarée rapportée aux actifs"
+  });
+
+  Object.assign(translations.zh, {
+    "Último ejercicio anual disponible": "最近可用的年度财年",
+    "Último ejercicio anual": "最近一个财年",
+    "Variación interanual": "同比变化",
+    "Cifras reportadas": "报告数据",
+    "Resultado operativo / ingresos": "营业利润 / 收入",
+    "Resultado neto / ingresos": "净利润 / 收入",
+    "Balance reportado": "已报告的资产负债表",
+    "Largo y corto plazo, si está disponible": "如有数据，包括长期和短期债务",
+    "Calculado: activos menos patrimonio neto": "计算值：资产减去股东权益",
+    "Balance reportado por la empresa": "公司报告的资产负债表",
+    "No disponible para este período": "此期间不可用",
+    "Deuda reportada sobre activos": "报告债务占资产的比例"
+  });
   const locale = {
     en: "en-US",
     es: "es-AR",
