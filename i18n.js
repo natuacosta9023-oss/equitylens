@@ -788,7 +788,32 @@
       translations[language][source] = translationsByLanguage[language];
     }
         }
-                                                                
+        const compareLabels = {
+    en: {
+      "Deuda sobre activos": "Debt / assets",
+      "Cobertura de deuda con efectivo": "Cash-to-debt coverage",
+      "Ingresos totales": "Total revenue"
+    },
+    pt: {
+      "Deuda sobre activos": "Dívida sobre ativos",
+      "Cobertura de deuda con efectivo": "Cobertura da dívida com caixa",
+      "Ingresos totales": "Receita total"
+    },
+    fr: {
+      "Deuda sobre activos": "Dette / actifs",
+      "Cobertura de deuda con efectivo": "Couverture de la dette par la trésorerie",
+      "Ingresos totales": "Chiffre d'affaires total"
+    },
+    zh: {
+      "Deuda sobre activos": "债务 / 资产",
+      "Cobertura de deuda con efectivo": "现金债务覆盖率",
+      "Ingresos totales": "总收入"
+    }
+  };
+
+  for (const [language, labels] of Object.entries(compareLabels)) {
+    Object.assign(translations[language], labels);
+  }                                                          
   const locale = {
     en: "en-US",
     es: "es-AR",
