@@ -393,6 +393,23 @@
     "Balance reportado por la empresa": "公司报告的资产负债表",
     "No disponible para este período": "此期间不可用",
     "Deuda reportada sobre activos": "报告债务占资产的比例"
+  });  const methodologyText =
+    "Cifras anuales de formularios 10-K. Los resultados y el balance se comparan con el mismo cierre fiscal que los ingresos. Los ratios son cálculos propios. Cuando los pasivos no están disponibles directamente, pueden calcularse como activos menos patrimonio neto del mismo período. Los datos faltantes no se estiman.";
+
+  Object.assign(translations.en, {
+    [methodologyText]: "Annual figures from 10-K filings. Income statement and balance sheet figures are compared using the same fiscal year-end as revenue. Ratios are calculated independently. When liabilities are not directly available, they may be calculated as assets minus shareholders' equity for the same period. Missing data is not estimated."
+  });
+
+  Object.assign(translations.pt, {
+    [methodologyText]: "Valores anuais dos formulários 10-K. Os resultados e o balanço patrimonial são comparados usando o mesmo encerramento do exercício fiscal da receita. Os índices são cálculos próprios. Quando os passivos não estão disponíveis diretamente, podem ser calculados como ativos menos patrimônio líquido do mesmo período. Os dados ausentes não são estimados."
+  });
+
+  Object.assign(translations.fr, {
+    [methodologyText]: "Données annuelles issues des formulaires 10-K. Le compte de résultat et le bilan sont comparés selon la même clôture d'exercice que le chiffre d'affaires. Les ratios sont calculés indépendamment. Lorsque les passifs ne sont pas directement disponibles, ils peuvent être calculés en soustrayant les capitaux propres des actifs pour la même période. Les données manquantes ne sont pas estimées."
+  });
+
+  Object.assign(translations.zh, {
+    [methodologyText]: "10-K 文件中的年度数据。利润表和资产负债表数据采用与收入相同的财年截止日期进行比较。比率为独立计算结果。如果无法直接获得负债数据，可使用同一期间的资产减去股东权益进行计算。不会对缺失数据进行估算。"
   });
   const locale = {
     en: "en-US",
