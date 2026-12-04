@@ -404,8 +404,7 @@ function renderReport(report, selected) {
   renderChart(report.revenueHistory);
 
   $("report-footnote").textContent =
-    `${report.methodology} Corte del período: ${fmtDate(report.period)}. Algunos conceptos pueden no estar disponibles para todas las compañías.`;
-
+  `${window.EquityLensI18n?.translate(report.methodology) || report.methodology} ${window.EquityLensI18n?.translate("Corte del período:")} ${fmtDate(report.period)}. ${window.EquityLensI18n?.translate("Algunos conceptos pueden no estar disponibles para todas las compañías.")}`;
   const links = $("source-links");
   links.replaceChildren();
 
