@@ -768,7 +768,7 @@
       fr: "Les données proviennent des informations structurées de la SEC. Les chiffres annuels des formulaires 10-K sont utilisés. Les marges et ratios sont calculés par EquityLens. Les périodes fiscales peuvent différer. Les passifs calculés sont identifiés séparément. Les données manquantes ne sont pas estimées.",
       zh: "数据来自 SEC 结构化信息，采用 10-K 文件中的年度数据。利润率和比率由 EquityLens 计算。各公司的财年可能不同。计算得出的负债会单独标识。缺失数据不会进行估算。"
     },
-    "Cada ejercicio utiliza la misma escala para ambas compañías. ": {
+    "Cada ejercicio utiliza la misma escala para ambas compañías.": {
       en: "Each fiscal year uses the same scale for both companies. ",
       pt: "Cada exercício utiliza a mesma escala para ambas as empresas. ",
       fr: "Chaque exercice utilise la même échelle pour les deux entreprises. ",
