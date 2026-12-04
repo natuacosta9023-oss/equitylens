@@ -9,29 +9,50 @@ const message = $("search-message");
 const reportSection = $("report-section");
 const reportStatus = $("report-status");
 
-const money = new Intl.NumberFormat("es-AR", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-  notation: "compact",
-  compactDisplay: "short",
+const getLocale = () =>
+  window.EquityLensI18n?.locale || "en-US";
+
+const createFormatters = () => {
+  const locale = getLocale();
+
+  return {
+    money: new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+      notation: "compact",
+      compactDisplay: "short",
+    }),
+
+    compact: new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 1,
+      notation: "compact",
+    }),
+
+    percent: new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 1,
+      signDisplay: "always",
+    }),
+
+    plainPercent: new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 1,
+    }),
+  };
+};
+
+let formatters = createFormatters();
+
+const money = { format: (v) => formatters.money.format(v) };
+const compact = { format: (v) => formatters.compact.format(v) };
+const percent = { format: (v) => formatters.percent.format(v) };
+const plainPercent = { format: (v) => formatters.plainPercent.format(v) };
+
+window.addEventListener("equitylens:languagechange", () => {
+  formatters = createFormatters();
 });
 
-const compact = new Intl.NumberFormat("es-AR", {
-  maximumFractionDigits: 1,
-  notation: "compact",
-});
-
-const percent = new Intl.NumberFormat("es-AR", {
-  style: "percent",
-  maximumFractionDigits: 1,
-  signDisplay: "always",
-});
-
-const plainPercent = new Intl.NumberFormat("es-AR", {
-  style: "percent",
-  maximumFractionDigits: 1,
-});
 
 $("year").textContent = new Date().getFullYear();
 
