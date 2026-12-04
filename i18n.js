@@ -648,13 +648,15 @@
     return leading + dictionary[core] + trailing;
   }
 
+    let result = core;
+
   for (const [source, translated] of Object.entries(dictionary)) {
-    if (core.startsWith(source)) {
-      return leading + translated + core.slice(source.length) + trailing;
+    if (result.includes(source)) {
+      result = result.replaceAll(source, translated);
     }
   }
 
-  return value;
+  return leading + result + trailing;
   }
 
   function translateNode(node) {
