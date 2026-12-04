@@ -471,16 +471,24 @@
   const originals = new WeakMap();
 
   function translateText(value) {
-    const dictionary = translations[current] || {};
-    if (current === "es") return value;
-    if (dictionary[value]) return dictionary[value];
+  const dictionary = translations[current] || {};
+  if (current === "es") return value;
 
-    for (const [source, translated] of Object.entries(dictionary)) {
-      if (value.startsWith(source)) {
-        return translated + value.slice(source.length);
-      }
+  const leading = value.match(/^\s*/)?.[0] || "";
+  const trailing = value.match(/\s*$/)?.[0] || "";
+  const core = value.slice(leading.length, value.length - trailing.length);
+
+  if (dictionary[core]) {
+    return leading + dictionary[core] + trailing;
+  }
+
+  for (const [source, translated] of Object.entries(dictionary)) {
+    if (core.startsWith(source)) {
+      return leading + translated + core.slice(source.length) + trailing;
     }
-    return value;
+  }
+
+  return value;
   }
 
   function translateNode(node) {
