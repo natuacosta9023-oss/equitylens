@@ -767,6 +767,41 @@
       pt: "Os dados vêm de informações estruturadas da SEC. São utilizados valores anuais dos formulários 10-K. As margens e os índices são cálculos próprios da EquityLens. Os períodos fiscais podem diferir entre empresas. Os passivos calculados são identificados separadamente. Dados ausentes não são estimados.",
       fr: "Les données proviennent des informations structurées de la SEC. Les chiffres annuels des formulaires 10-K sont utilisés. Les marges et ratios sont calculés par EquityLens. Les périodes fiscales peuvent différer. Les passifs calculés sont identifiés séparément. Les données manquantes ne sont pas estimées.",
       zh: "数据来自 SEC 结构化信息，采用 10-K 文件中的年度数据。利润率和比率由 EquityLens 计算。各公司的财年可能不同。计算得出的负债会单独标识。缺失数据不会进行估算。"
+    },    "Los datos proceden de información estructurada de la SEC.": {
+      en: "Data comes from structured SEC information.",
+      pt: "Os dados vêm de informações estruturadas da SEC.",
+      fr: "Les données proviennent des informations structurées de la SEC.",
+      zh: "数据来自 SEC 结构化信息。"
+    },
+    "Se utilizan cifras anuales de formularios 10-K.": {
+      en: "Annual figures from 10-K filings are used.",
+      pt: "São utilizados valores anuais dos formulários 10-K.",
+      fr: "Les chiffres annuels des formulaires 10-K sont utilisés.",
+      zh: "采用 10-K 文件中的年度数据。"
+    },
+    "Los márgenes y ratios son cálculos propios.": {
+      en: "Margins and ratios are calculated by EquityLens.",
+      pt: "As margens e os índices são cálculos próprios da EquityLens.",
+      fr: "Les marges et les ratios sont calculés par EquityLens.",
+      zh: "利润率和比率由 EquityLens 计算。"
+    },
+    "Los períodos fiscales pueden diferir entre compañías.": {
+      en: "Fiscal periods may differ between companies.",
+      pt: "Os períodos fiscais podem diferir entre empresas.",
+      fr: "Les périodes fiscales peuvent différer d'une entreprise à l'autre.",
+      zh: "各公司的财年可能不同。"
+    },
+    "Los pasivos calculados se identifican por separado.": {
+      en: "Calculated liabilities are identified separately.",
+      pt: "Os passivos calculados são identificados separadamente.",
+      fr: "Les passifs calculés sont identifiés séparément.",
+      zh: "计算得出的负债会单独标识。"
+    },
+    "Los datos faltantes no se estiman.": {
+      en: "Missing data is not estimated.",
+      pt: "Dados ausentes não são estimados.",
+      fr: "Les données manquantes ne sont pas estimées.",
+      zh: "缺失数据不会进行估算。"
     },
     "Cada ejercicio utiliza la misma escala para ambas compañías.": {
       en: "Each fiscal year uses the same scale for both companies.",
