@@ -448,6 +448,143 @@
     "Ver presentaciones SEC ↗": "查看 SEC 文件 ↗",
     "Ver datos estructurados ↗": "查看结构化数据 ↗"
   });
+  // EQUITYLENS COMPARATOR - STATIC TEXT
+
+  const compareTexts = {
+    "Análisis individual ↗": {
+      en: "Individual analysis ↗",
+      pt: "Análise individual ↗",
+      fr: "Analyse individuelle ↗",
+      zh: "个股分析 ↗"
+    },
+    "Compará empresas.": {
+      en: "Compare companies.",
+      pt: "Compare empresas.",
+      fr: "Comparez des entreprises.",
+      zh: "比较公司。"
+    },
+    "Dos compañías. Una lectura fundamental. Compará crecimiento, rentabilidad y estructura financiera utilizando información pública presentada ante la SEC.": {
+      en: "Two companies. One fundamental view. Compare growth, profitability and financial structure using public information filed with the SEC.",
+      pt: "Duas empresas. Uma análise fundamental. Compare crescimento, rentabilidade e estrutura financeira usando informações públicas apresentadas à SEC.",
+      fr: "Deux entreprises. Une analyse fondamentale. Comparez la croissance, la rentabilité et la structure financière à partir des informations publiques déposées auprès de la SEC.",
+      zh: "两家公司，一份基本面分析。利用向 SEC 提交的公开信息，比较增长、盈利能力和财务结构。"
+    },
+    "EMPRESA A": {
+      en: "COMPANY A",
+      pt: "EMPRESA A",
+      fr: "ENTREPRISE A",
+      zh: "公司 A"
+    },
+    "EMPRESA B": {
+      en: "COMPANY B",
+      pt: "EMPRESA B",
+      fr: "ENTREPRISE B",
+      zh: "公司 B"
+    },
+    "Ej. Microsoft o MSFT": {
+      en: "E.g. Microsoft or MSFT",
+      pt: "Ex.: Microsoft ou MSFT",
+      fr: "Ex. : Microsoft ou MSFT",
+      zh: "例如：Microsoft 或 MSFT"
+    },
+    "Ej. Apple o AAPL": {
+      en: "E.g. Apple or AAPL",
+      pt: "Ex.: Apple ou AAPL",
+      fr: "Ex. : Apple ou AAPL",
+      zh: "例如：Apple 或 AAPL"
+    },
+    "Buscar": {
+      en: "Search",
+      pt: "Buscar",
+      fr: "Rechercher",
+      zh: "搜索"
+    },
+    "Ninguna empresa seleccionada.": {
+      en: "No company selected.",
+      pt: "Nenhuma empresa selecionada.",
+      fr: "Aucune entreprise sélectionnée.",
+      zh: "尚未选择公司。"
+    },
+    "Comparar empresas ↗": {
+      en: "Compare companies ↗",
+      pt: "Comparar empresas ↗",
+      fr: "Comparer les entreprises ↗",
+      zh: "比较公司 ↗"
+    },
+    "INFORME COMPARATIVO": {
+      en: "COMPARISON REPORT",
+      pt: "RELATÓRIO COMPARATIVO",
+      fr: "RAPPORT COMPARATIF",
+      zh: "比较报告"
+    },
+    "Fundamentos frente a frente": {
+      en: "Fundamentals side by side",
+      pt: "Fundamentos lado a lado",
+      fr: "Les fondamentaux face à face",
+      zh: "基本面并列比较"
+    },
+    "Últimos ejercicios anuales disponibles para cada compañía.": {
+      en: "Latest available fiscal years for each company.",
+      pt: "Últimos exercícios anuais disponíveis para cada empresa.",
+      fr: "Derniers exercices annuels disponibles pour chaque entreprise.",
+      zh: "各公司最近可用的年度财年。"
+    },
+    "Métricas fundamentales": {
+      en: "Fundamental metrics",
+      pt: "Métricas fundamentais",
+      fr: "Indicateurs fondamentaux",
+      zh: "基本面指标"
+    },
+    "Cifras monetarias expresadas en dólares estadounidenses.": {
+      en: "Monetary figures are expressed in US dollars.",
+      pt: "Valores monetários expressos em dólares americanos.",
+      fr: "Les montants sont exprimés en dollars américains.",
+      zh: "金额均以美元表示。"
+    },
+    "Métrica": {
+      en: "Metric",
+      pt: "Métrica",
+      fr: "Indicateur",
+      zh: "指标"
+    },
+    "Empresa A": {
+      en: "Company A",
+      pt: "Empresa A",
+      fr: "Entreprise A",
+      zh: "公司 A"
+    },
+    "Empresa B": {
+      en: "Company B",
+      pt: "Empresa B",
+      fr: "Entreprise B",
+      zh: "公司 B"
+    },
+    "Evolución": {
+      en: "Trend",
+      pt: "Evolução",
+      fr: "Évolution",
+      zh: "趋势"
+    },
+    "Ingresos: comparación directa": {
+      en: "Revenue: direct comparison",
+      pt: "Receita: comparação direta",
+      fr: "Chiffre d'affaires : comparaison directe",
+      zh: "收入：直接比较"
+    },
+    "Cierre fiscal:": {
+      en: "Fiscal year-end:",
+      pt: "Encerramento do exercício:",
+      fr: "Clôture de l'exercice :",
+      zh: "财年截止日期："
+    }
+  };
+
+  for (const [source, translationsByLanguage] of Object.entries(compareTexts)) {
+    for (const language of ["en", "pt", "fr", "zh"]) {
+      translations[language][source] = translationsByLanguage[language];
+    }
+        }
+                                                                
   const locale = {
     en: "en-US",
     es: "es-AR",
