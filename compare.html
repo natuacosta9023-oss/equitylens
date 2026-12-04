@@ -967,7 +967,7 @@
       structure, "Cobertura de deuda con efectivo",
       cashCoverageA, cashCoverageB,
       "higher",
-      value => Number(value).toLocaleString("es-AR", {
+      value => Number(value).toLocaleString(getNumberLocale(), {
         maximumFractionDigits: 2
       }) + "x",
       "Compara el efectivo disponible con la deuda declarada. No representa una medida completa de liquidez.",
