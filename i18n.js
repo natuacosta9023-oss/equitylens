@@ -410,6 +410,43 @@
 
   Object.assign(translations.zh, {
     [methodologyText]: "10-K 文件中的年度数据。利润表和资产负债表数据采用与收入相同的财年截止日期进行比较。比率为独立计算结果。如果无法直接获得负债数据，可使用同一期间的资产减去股东权益进行计算。不会对缺失数据进行估算。"
+  });  Object.assign(translations.pt, {
+    "Crecimiento.": "Crescimento.",
+    "Compará la evolución de ingresos con la rentabilidad. Crecer no siempre significa mejorar el negocio.": "Compare a evolução da receita com a rentabilidade. Crescer nem sempre significa melhorar o negócio.",
+    "Márgenes.": "Margens.",
+    "Indican qué parte de los ingresos queda después de ciertos costos y gastos.": "Indicam quanto da receita resta após determinados custos e despesas.",
+    "Balance.": "Balanço patrimonial.",
+    "Activos, pasivos, efectivo y deuda ayudan a evaluar la estructura financiera.": "Ativos, passivos, caixa e dívida ajudam a avaliar a estrutura financeira.",
+    "Corte del período:": "Encerramento do período:",
+    "Algunos conceptos pueden no estar disponibles para todas las compañías.": "Alguns itens podem não estar disponíveis para todas as empresas.",
+    "Ver presentaciones SEC ↗": "Ver documentos da SEC ↗",
+    "Ver datos estructurados ↗": "Ver dados estruturados ↗"
+  });
+
+  Object.assign(translations.fr, {
+    "Crecimiento.": "Croissance.",
+    "Compará la evolución de ingresos con la rentabilidad. Crecer no siempre significa mejorar el negocio.": "Comparez l'évolution du chiffre d'affaires à la rentabilité. La croissance ne signifie pas toujours une amélioration de l'entreprise.",
+    "Márgenes.": "Marges.",
+    "Indican qué parte de los ingresos queda después de ciertos costos y gastos.": "Ils indiquent quelle part du chiffre d'affaires reste après certains coûts et dépenses.",
+    "Balance.": "Bilan.",
+    "Activos, pasivos, efectivo y deuda ayudan a evaluar la estructura financiera.": "Les actifs, les passifs, la trésorerie et la dette aident à évaluer la structure financière.",
+    "Corte del período:": "Clôture de la période :",
+    "Algunos conceptos pueden no estar disponibles para todas las compañías.": "Certains éléments peuvent ne pas être disponibles pour toutes les entreprises.",
+    "Ver presentaciones SEC ↗": "Voir les déclarations SEC ↗",
+    "Ver datos estructurados ↗": "Voir les données structurées ↗"
+  });
+
+  Object.assign(translations.zh, {
+    "Crecimiento.": "增长。",
+    "Compará la evolución de ingresos con la rentabilidad. Crecer no siempre significa mejorar el negocio.": "将收入增长与盈利能力进行比较。增长并不总意味着业务状况有所改善。",
+    "Márgenes.": "利润率。",
+    "Indican qué parte de los ingresos queda después de ciertos costos y gastos.": "它们表示扣除部分成本和费用后剩余的收入比例。",
+    "Balance.": "资产负债表。",
+    "Activos, pasivos, efectivo y deuda ayudan a evaluar la estructura financiera.": "资产、负债、现金和债务有助于评估公司的财务结构。",
+    "Corte del período:": "报告期截止日期：",
+    "Algunos conceptos pueden no estar disponibles para todas las compañías.": "部分项目可能并非所有公司都有相关数据。",
+    "Ver presentaciones SEC ↗": "查看 SEC 文件 ↗",
+    "Ver datos estructurados ↗": "查看结构化数据 ↗"
   });
   const locale = {
     en: "en-US",
