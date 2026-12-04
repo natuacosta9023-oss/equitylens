@@ -64,12 +64,13 @@ const fmtPct = (v) =>
 
 const fmtDate = (v) =>
   v
-    ? new Date(`${v}T00:00:00`).toLocaleDateString("es-AR", {
+    ? new Date(`${v}T00:00:00`).toLocaleDateString(getLocale(), {
         day: "numeric",
         month: "long",
         year: "numeric",
       })
-    : "Período no disponible";
+    : window.EquityLensI18n?.translate("Período no disponible") ||
+      "Period unavailable";
 
 function setMessage(text, type = "") {
   message.textContent = text;
