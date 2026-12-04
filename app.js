@@ -49,8 +49,15 @@ const compact = { format: (v) => formatters.compact.format(v) };
 const percent = { format: (v) => formatters.percent.format(v) };
 const plainPercent = { format: (v) => formatters.plainPercent.format(v) };
 
+let lastReport = null;
+let lastSelectedCompany = null;
+
 window.addEventListener("equitylens:languagechange", () => {
   formatters = createFormatters();
+
+  if (lastReport && lastSelectedCompany) {
+    renderReport(lastReport, lastSelectedCompany);
+  }
 });
 
 
