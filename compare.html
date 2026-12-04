@@ -608,12 +608,15 @@
   
   
 
+    const getNumberLocale = () =>
+    window.EquityLensI18n?.locale || "es-AR";
+
   const money = value => {
     if (value == null || !Number.isFinite(Number(value))) {
       return "Sin dato";
     }
 
-    return new Intl.NumberFormat("es-AR", {
+    return new Intl.NumberFormat(getNumberLocale(), {
       style: "currency",
       currency: "USD",
       notation: "compact",
@@ -625,6 +628,11 @@
     if (value == null || !Number.isFinite(Number(value))) {
       return "Sin dato";
     }
+
+    return (Number(value) * 100).toLocaleString(getNumberLocale(), {
+      maximumFractionDigits: 1
+    }) + "%";
+  };
 
     return (Number(value) * 100).toLocaleString("es-AR", {
       maximumFractionDigits: 1
