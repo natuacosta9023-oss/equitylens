@@ -825,7 +825,10 @@
 
     let result = core;
 
-  for (const [source, translated] of Object.entries(dictionary)) {
+    const entries = Object.entries(dictionary)
+    .sort((a, b) => b[0].length - a[0].length);
+
+  for (const [source, translated] of entries) {
     if (result.includes(source)) {
       result = result.replaceAll(source, translated);
     }
