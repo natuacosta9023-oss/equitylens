@@ -773,7 +773,7 @@
       pt: "Cada exercício utiliza a mesma escala para ambas as empresas. ",
       fr: "Chaque exercice utilise la même échelle pour les deux entreprises. ",
       zh: "每个财年对两家公司使用相同的刻度。"
-      }
+      },
       
     "Cierre fiscal:": {
       en: "Fiscal year-end:",
